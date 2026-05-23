@@ -56,7 +56,16 @@ export default defineConfig({
   site: 'https://securitynotionszoo.com',
   trailingSlash: 'always',
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    optimizeDeps: {
+      // Vite's esbuild dep-scanner mis-parses Astro template attributes as
+      // TSX (e.g. `<BaseLayout title="..."/>` in quiz.astro), producing a
+      // noisy `Failed to scan for dependencies` error on `npm run dev`.
+      // Skipping the scan lets Vite lazy-discover deps on first request,
+      // which is fine for this small site.
+      noDiscovery: true,
+      include: ['mermaid'],
+    },
   },
 
   markdown: {
