@@ -28,7 +28,7 @@ const {
   title,
   description,
   type = 'website',
-  image = '/icon.png',
+  image = '/og/default.png',
   keywords,
   noindex = false,
   author = 'Jules Dumezy',
@@ -140,6 +140,10 @@ const jsonLd = {
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={resolvedImageWithDomain} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content={title} />
 <meta property="og:site_name" content="SecurityNotionsZoo" />
 {datePublished && <meta property="article:published_time" content={datePublished} />}
 {dateModified && <meta property="article:modified_time" content={dateModified} />}
@@ -151,6 +155,7 @@ const jsonLd = {
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={resolvedImageWithDomain} />
+<meta property="twitter:image:alt" content={title} />
 
 <!-- Structured Data -->
 <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

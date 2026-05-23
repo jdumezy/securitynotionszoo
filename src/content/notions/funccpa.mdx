@@ -9,7 +9,7 @@ introduced_in:
     year: 2022
     link: "https://eprint.iacr.org/2022/282"
 implies: ["CPA"]
-implied_by: ["vCCA"]
+implied_by: ["CCA1"]
 ---
 
 ## Overview
@@ -45,13 +45,13 @@ The canonical deployment scenario is an FHE server that outsources bootstrapping
 Some CPA-secure schemes become insecure when the adversary gains re-encryption access.
 
 [Fontaine, Renard, Sirdey, and Stan (ePrint 2025/2036)](https://eprint.iacr.org/2025/2036) further showed that funcCPA-style extensions of CCA1 and vCCA (denoted CCA1R, CCA1M, vCCAR, vCCAM) all collapse back to their base notions.
-This means that the gap between CPA and funcCPA does not propagate to stronger notions: once a scheme is CCA1 or vCCA secure, adding recryption or multiplication oracles does not weaken it.
+In particular, since a CCA1 adversary's pre-challenge decryption oracle subsumes the funcCPA recryption oracle, CCA1 already implies funcCPA - so the gap between CPA and funcCPA does not propagate to stronger notions: once a scheme is CCA1 or vCCA secure, adding recryption or multiplication oracles does not weaken it.
 
 ## Achieving This Notion
 
 Akavia, Gentry, Halevi, and Vald provided blueprints for constructing funcCPA-secure schemes from CPA-secure FHE.
-Any vCCA-secure scheme trivially achieves funcCPA.
-For concrete constructions, the "two-ciphertexts" construction $P^{(2)}$ based on Paillier, which achieves vCCA under a CPA + Linear-Only Homomorphism assumption, also achieves funcCPA as vCCA implies funcCPA.
+Any CCA1-secure scheme trivially achieves funcCPA, since the pre-challenge decryption oracle of CCA1 already lets the adversary simulate the recryption oracle.
+By transitivity, any vCCA-secure scheme also achieves funcCPA; for instance, the "two-ciphertexts" construction $P^{(2)}$ based on Paillier, which achieves vCCA under a CPA + Linear-Only Homomorphism assumption, inherits funcCPA security through vCCA $\Rightarrow$ CCA1 $\Rightarrow$ funcCPA.
 
 ## Further Reading
 

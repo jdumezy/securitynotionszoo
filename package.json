@@ -4,7 +4,8 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/indexnow.mjs",
+    "build": "node scripts/og-cards.mjs && astro build && node scripts/indexnow.mjs",
+    "og": "node scripts/og-cards.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
