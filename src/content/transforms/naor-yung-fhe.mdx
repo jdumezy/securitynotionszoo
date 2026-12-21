@@ -2,7 +2,7 @@
 name: "Naor-Yung for FHE from LWE"
 from: ["CPA"]
 to: "IV-CCA"
-assumption: "LWE + perfectly correct FHE"
+assumption: "Circular-secure LWE"
 category: "fhe"
 paper:
   title: "Fully Homomorphic Encryption with Chosen-Ciphertext Security from LWE"
@@ -12,13 +12,13 @@ paper:
 tags: ["lwe", "naor-yung", "public-verifier"]
 ---
 
-The first fully working adaptation of the Naor-Yung double-encryption paradigm to fully homomorphic encryption, due to Yang, Yu, and Susilo at CRYPTO 2025. Each fresh ciphertext is a pair of LWE-based FHE encryptions of the same plaintext under two independent public keys, together with a specialised succinct argument that the two ciphertexts encrypt the same message. Homomorphic evaluation is performed in parallel on both copies, and the correctness witness (the tuple of input ciphertexts consumed by the evaluation) is attached so that the decryption oracle can run the scheme's `Verify` algorithm to decide whether the ciphertext comes from a legitimate derivation.
+An adaptation of the Naor-Yung double-encryption paradigm to single-hop FHE, due to Yang, Yu, and Susilo at CRYPTO 2025. Each fresh ciphertext is a pair of LWE-based FHE encryptions of the same plaintext under two independent public keys, together with a simulation-sound NIZK of plaintext equality. Homomorphic evaluation runs in parallel on both copies and adds commitments and a succinct argument, with ciphertext size growing polylogarithmically in circuit size and input count. The post-challenge decryption query supplies the input list separately for verification.
 
 The construction reaches **IV-CCA** security.
-The post-challenge decryption oracle accepts ciphertexts that pass verification and whose declared input list excludes the challenge.
+The post-challenge oracle returns $\bot$ on invalid decryption and $\top$ if input verification fails or the list contains the challenge. Otherwise it returns the plaintext.
 IV-CCA strictly implies CCA1 and CCA1.5, as stated by [Yang, Yu, and Susilo (ePrint 2026/1756, Remark 4.1)](https://eprint.iacr.org/2026/1756).
 In their correct single-hop setting, vCCA implies IV-CCA.
 The separation between vCCA and IV-CCA remains unproved.
-The Yang-Yu-Susilo argument replaces the general-purpose zk-SNARKs used in the vCCA blueprints of Manulis and Nguyen with a tailored argument specific to the Naor-Yung relation, which lets the security proof go through in the standard model under the LWE assumption alone, without non-falsifiable assumptions such as Knowledge-of-Exponent or Linear-Only Homomorphism.
-The underlying FHE must be **perfectly correct**.
+The Yang-Yu-Susilo construction uses a tailored evaluation argument specific to the double-encryption relation. The resulting single-hop FHE scheme achieves IV-CCA security in the standard model under circular-secure LWE, without general-purpose SNARKs. See [ePrint 2026/1756, Corollary 4.1](https://eprint.iacr.org/2026/1756).
+The underlying FHE needs **perfect correctness** and strong evaluation correctness.
 The authors obtain perfect correctness using truncated discrete Gaussians with exact $L_\infty$ bounds.

@@ -24,7 +24,7 @@ An, Dodis, and Rabin argue that gCCA suffices for all known applications of CCA2
 
 ## Formal Definition
 
-A binary relation $\mathcal{R}$ over the ciphertext space is called *decryption-respecting* if it is reflexive and, for all ciphertexts $c_1, c_2$:
+The game requires a *decryption-respecting* equivalence relation $\mathcal{R}$ over ciphertexts. For all ciphertexts $c_1, c_2$, it must satisfy
 
 $$
 \mathcal{R}(c_1, c_2) = \mathsf{true} \;\Rightarrow\; \mathsf{Dec}(sk, c_1) = \mathsf{Dec}(sk, c_2).
@@ -53,7 +53,7 @@ An, Dodis, and Rabin also introduce a non-malleability analogue, $\mathsf{gNM\te
 
 The original motivation for gCCA is *definitional*, not attack-driven: the aim is to rule out scheme-level syntactic triviality (such as the useless-trailing-bit counter-example) while still preventing every meaningful chosen-ciphertext attack that CCA2 prevents. In particular, classical attacks that CCA2 is designed to thwart - Bleichenbacher-style padding oracles, ciphertext mauling via homomorphic structure, and related-ciphertext attacks - remain blocked under gCCA, since any successful attack on gCCA translates into a meaningful non-equivalent decryption query. An, Dodis, and Rabin use gCCA as the right-level abstraction for proving the security of generic signcryption compositions such as $\mathcal{E}t\mathcal{S}$ (encrypt-then-sign) and $\mathcal{S}t\mathcal{E}$ (sign-then-encrypt) in the public-key setting, where CCA2 would have failed the proofs only for the syntactic reasons described above.
 
-In the FHE context, gCCA remains incompatible with homomorphic evaluation for the same reason as CCA2. Given a challenge $c^*$ encrypting $m_b$, the adversary can homomorphically compute $c' \leftarrow \mathsf{Eval}(f, c^*)$ for a function $f$ with $f(m_0) \neq f(m_1)$. Since $c'$ decrypts to $f(m_b) \neq m_b$, no *decryption-respecting* relation $\mathcal{R}$ can satisfy $\mathcal{R}(c^*, c') = \mathsf{true}$, so $c'$ is never rejected by the gCCA oracle and decrypting it trivially reveals $b$. The fundamental tension between adaptive post-challenge decryption access and homomorphic malleability is therefore not resolved by the gCCA relaxation - it is exactly the reason FHE-oriented notions such as vCCA and vCCAD drop the requirement that the filtering relation be decryption-respecting and replace it with a SNARK-based witness extractor over homomorphic derivations.
+In the FHE context, gCCA remains incompatible with homomorphic evaluation for the same reason as CCA2. Given a challenge $c^*$ encrypting $m_b$, the adversary can homomorphically compute $c' \leftarrow \mathsf{Eval}(f, c^*)$ for a supported function $f$ that changes both candidate messages and keeps their outputs distinct. Since $c'$ decrypts to $f(m_b) \neq m_b$, no *decryption-respecting* relation $\mathcal{R}$ can satisfy $\mathcal{R}(c^*, c') = \mathsf{true}$, so $c'$ is never rejected by the gCCA oracle and decrypting it trivially reveals $b$. The fundamental tension between adaptive post-challenge decryption access and homomorphic malleability is therefore not resolved by the gCCA relaxation - it is exactly the reason FHE-oriented notions such as vCCA and vCCAD drop the requirement that the filtering relation be decryption-respecting and replace it with a SNARK-based witness extractor over homomorphic derivations.
 
 ## Achieving This Notion
 

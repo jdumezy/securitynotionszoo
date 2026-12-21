@@ -22,7 +22,7 @@ CCA2 captures a very powerful adversary model: one who can adaptively craft decr
 This notion is considered the gold standard for general-purpose public-key encryption, although it is sometimes criticized for being too strong.
 As with CPA, the single-challenge and multiple-challenge variants of CCA2 are equivalent [[BDPR98](https://www.di.ens.fr/david.pointcheval/Documents/Papers/1998_crypto.pdf)].
 
-In the FHE context, CCA2 is incompatible with homomorphic evaluation. Given a challenge ciphertext $c^*$ encrypting $m_b$, an adversary can homomorphically compute, say, $c' \leftarrow \mathsf{Eval}(f, c^*)$ for a known function $f$, then query the decryption oracle on $c'$ to recover $f(m_b)$, which trivially distinguishes $m_0$ from $m_1$ if $f(m_0) \neq f(m_1)$.
+In the FHE context, CCA2 is incompatible with homomorphic evaluation. Given a challenge ciphertext $c^*$, an adversary can evaluate a supported function $f$ that changes both candidate messages and keeps their outputs distinct. Correct evaluation yields a ciphertext $c' \neq c^*$ whose decryption reveals $f(m_b)$ and distinguishes the two messages.
 
 ## Formal Definition
 

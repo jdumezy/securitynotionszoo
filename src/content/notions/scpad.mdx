@@ -28,7 +28,7 @@ The sCPAD security game extends the CPAD game by adding a second encryption orac
 Given a public-key FHE scheme $\mathcal{E}_H = (\mathsf{KeyGen}, \mathsf{Enc}, \mathsf{Dec}, \mathsf{Eval})$ with message space $\mathcal{M}$ and encryption randomness space $\mathcal{R}$, the game is parameterized by a hidden bit $b \xleftarrow{\textdollar} \{0,1\}$ and maintains an initially empty state $S$:
 
 1. **Key generation.** Run $(pk, ek, sk) \leftarrow \mathsf{KeyGen}(1^\lambda)$ and give $(pk, ek)$ to $\mathcal{A}$.
-2. **Challenge encryption request.** On query $(\texttt{test}, m_0, m_1)$ with $m_0 \neq m_1$, compute $c \leftarrow \mathsf{Enc}_{pk}(m_b)$, return $c$ to $\mathcal{A}$, and set $S := [S; (m_0, m_1, c)]$.
+2. **Encryption request.** On query $(\texttt{test}, m_0, m_1)$ with any pair $(m_0, m_1) \in \mathcal{M}^2$, compute $c \leftarrow \mathsf{Enc}_{pk}(m_b)$, return $c$ to $\mathcal{A}$, and append $(m_0, m_1, c)$ to $S$.
 3. **Randomness-controlled encryption request.** On query $(\textsf{Enc}', m, r)$ with $m \in \mathcal{M}$ and $r \in \mathcal{R}$, compute $c \leftarrow \mathsf{Enc}_{pk}(m; r)$, return $c$ to $\mathcal{A}$, and set $S := [S; (m, m, c)]$.
 4. **Evaluation request.** On query $(\texttt{eval}, f, l_1, \ldots, l_K)$ with indices into $S$, compute $m'_0 = f(S[l_1].m_0, \ldots, S[l_K].m_0)$, $m'_1 = f(S[l_1].m_1, \ldots, S[l_K].m_1)$, and $c' \leftarrow \mathsf{Eval}_{ek}(f, S[l_1].c, \ldots, S[l_K].c)$. Return $c'$ to $\mathcal{A}$ and set $S := [S; (m'_0, m'_1, c')]$.
 5. **Decryption request.** On query $(\texttt{ciphertext}, l)$ with $l$ an index into $S$: if $S[l].m_0 \neq S[l].m_1$, return $\bot$. Otherwise return $\mathsf{Dec}_{sk}(S[l].c)$.

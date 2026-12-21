@@ -26,7 +26,7 @@ The IND-RCCA security game proceeds as follows:
 2. **Phase 1 (pre-challenge):** $\mathcal{A}$ has access to a decryption oracle $\mathsf{Dec}(sk, \cdot)$ and may submit arbitrary ciphertexts for decryption.
 3. $\mathcal{A}$ outputs two equal-length messages $(m_0, m_1)$.
 4. The challenger samples $b \xleftarrow{\textdollar} \{0,1\}$, computes $c^* \leftarrow \mathsf{Enc}(pk, m_b)$, and sends $c^*$ to $\mathcal{A}$.
-5. **Phase 2 (post-challenge):** $\mathcal{A}$ **retains** access to the decryption oracle, but when called on ciphertext $c$, it refuses to answer the request if $\mathsf{Dec}(sk, c)\in\{m_0,m_1\}$.
+5. **Phase 2 (post-challenge):** On input $c$, the oracle returns a distinguished value $\mathsf{Test} \neq \bot$ if $\mathsf{Dec}(sk, c) \in \{m_0, m_1\}$ and returns the decryption result otherwise.
 6. $\mathcal{A}$ outputs a guess $b'$.
 
 The advantage is defined as:
@@ -39,7 +39,8 @@ The scheme is IND-RCCA secure if this advantage is negligible for all PPT advers
 
 ## Attacks & Relevance
 
-RCCA security prevents an adversary from re-randomizing or re-encrypting a challenge ciphertext to circumvent the CCA2 restriction. While the CCA2 oracle only refuses the exact challenge ciphertext $c^*$, an adversary could re-randomize $c^*$ into a different ciphertext $c'$ with the same plaintext and submit $c'$ for decryption. The RCCA oracle blocks this by refusing all ciphertexts that decrypt to $m_0$ or $m_1$.
+RCCA security permits re-randomization of the challenge ciphertext.
+While the CCA2 oracle only refuses the exact challenge ciphertext $c^*$, an adversary could re-randomize $c^*$ into a different ciphertext $c'$ with the same plaintext and submit $c'$ for decryption. The RCCA oracle returns $\mathsf{Test}$ on any ciphertext that decrypts to $m_0$ or $m_1$.
 
 RCCA was introduced by Canetti, Krawczyk, and Nielsen as a notion that is strong enough for most practical applications of CCA2 security (key transport, hybrid encryption) while being more permissive toward benign ciphertext transformations such as re-randomization. It is considered by many to be the "right" security notion for encryption in practice.
 
@@ -47,7 +48,8 @@ For FHE, RCCA is incompatible with homomorphic evaluation: given $c^*$ encryptin
 
 ## Achieving This Notion
 
-RCCA security is achieved by any CCA2-secure scheme (the implication CCA2 $\Rightarrow$ RCCA is immediate since the CCA2 oracle is strictly more restrictive). Canetti, Krawczyk, and Nielsen also gave direct constructions based on the Cramer-Shoup framework.
+CCA2 implies RCCA because its post-challenge oracle releases more information and can simulate the RCCA filter.
+[Prabhakaran and Rosulek (ePrint 2007/119)](https://eprint.iacr.org/2007/119) give a perfectly re-randomizable RCCA construction called Double-strand Cramer-Shoup.
 
 For FHE, RCCA is not achievable - the same fundamental incompatibility as CCA2 applies, since the adversary can use homomorphic evaluation to produce ciphertexts with discriminating plaintexts that are not in $\{m_0, m_1\}$.
 

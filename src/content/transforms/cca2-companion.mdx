@@ -12,6 +12,6 @@ paper:
 tags: ["designated-verifier", "companion", "snark"]
 ---
 
-Manulis and Nguyen's public-key designated-verifier route to **vCCA** pairs each fresh FHE ciphertext with a **CCA2-encrypted copy of the plaintext together with the FHE encryption randomness** under a separate, non-homomorphic public-key scheme. Evaluated ciphertexts additionally carry a SNARK proving correct homomorphic derivation from previously verified inputs.
+Manulis and Nguyen's public-key designated-verifier route to **vCCA** pairs each fresh FHE ciphertext with a **CCA2-encrypted copy of the plaintext together with the FHE encryption randomness** under a separate, non-homomorphic public-key scheme. Evaluated ciphertexts carry their input list and a SNARK for the evaluation-only language $L_1$.
 
-The companion ciphertext lets the decryptor recover $(m, r)$, re-run honest encryption, and check that the fresh FHE ciphertext is well formed. For evaluated ciphertexts, the SNARK witness extractor supplies the input list used by the vCCA filter. The construction is not compact and does not preserve input privacy, because verifying fresh inputs requires the companion decryption key and access to the input ciphertexts.
+The companion ciphertext lets the decryptor recover $(m, r)$, re-run honest encryption, and check that the fresh FHE ciphertext is well formed. The vCCA filter uses the supplied input list and the evaluation function recovered by the SNARK extractor. The construction is not compact and does not preserve input privacy, because verifying fresh inputs requires the companion decryption key and access to the input ciphertexts.

@@ -65,7 +65,7 @@ The general strategy is to augment the scheme with proof machinery: fresh cipher
 The decryption function returns $\bot$ when verification fails.
 
 Specific blueprints include Encrypt-then-Sign (private key, using SUF-CMA signatures), Encrypt-then-MAC (private key, using a MAC), CCA2-Companion-Ciphertext (public key, designated verifier, pairing an FHE ciphertext with a CCA2-encrypted copy of the message and randomness), and a Naor-Yung-based construction (public key, public verifier).
-A fifth blueprint, **Encrypt-then-Prove** [Brzuska et al., CIC 2025], replaces the signature with a publicly verifiable zk-SNARK for the well-formedness language, achieving the first compact, publicly verifiable vCCAD (and hence vCCA) construction in the public-key setting.
+A fifth blueprint, **Encrypt-then-Prove** [Brzuska et al., CIC 2025], achieves compact public-key vCCAD using a publicly verifiable zk-SNARK for well-formedness and an evaluation SNARK that can be publicly verifiable or designated-verifier.
 All require a SNARK for the language of correct homomorphic evaluations.
 
 ## Further Reading
@@ -76,4 +76,5 @@ They also established that $\mathsf{vCCA}^{SC} \equiv \mathsf{vCCA}$ (the multi-
 [Yang, Yu, and Susilo (ePrint 2026/1756, Remark 4.1)](https://eprint.iacr.org/2026/1756) state that IV-CCA strictly implies CCA1 and CCA1.5.
 In their correct single-hop setting, vCCA implies IV-CCA.
 The separation between vCCA and IV-CCA remains unproved.
-For the broader landscape of CCA relaxations for FHE, see also [Viand, Knabenhans, and Hithnawi (arXiv 2023)](https://arxiv.org/abs/2301.07041) who proposed CCA1-secure verifiable FHE constructions.
+[Viand, Knabenhans, and Hithnawi (arXiv 2023)](https://arxiv.org/abs/2301.07041) proposed a fixed-function CCA1-style notion for verifiable FHE.
+[Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202) show that the generic construction fails even that guarantee.

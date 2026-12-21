@@ -19,7 +19,7 @@ The adversary can submit arbitrary ciphertexts for decryption during a learning 
 
 The name "lunchtime attack" comes from the scenario where an attacker has temporary physical access to a decryption device - for example, while its owner is away - and can decrypt ciphertexts of their choosing, but must later break a target ciphertext without further access.
 
-In the FHE setting, CCA1 has gained renewed interest because it is the strongest **classical** security notion that remains compatible with homomorphic evaluation.
+Among CPA, CCA1, and CCA2, CCA1 is the strongest security notion compatible with homomorphic evaluation.
 Since homomorphic operations necessarily produce new ciphertexts related to existing ones, CCA2 security (which allows post-challenge decryption queries) is incompatible with homomorphic properties.
 More recently, FHE-specific notions such as vCCA and vCCAD have been shown to be strictly stronger than CCA1 while remaining FHE-compatible.
 
@@ -47,12 +47,12 @@ The scheme is IND-CCA1 secure if this advantage is negligible for all PPT advers
 CCA1 security protects against adversaries who can temporarily exploit decryption capabilities to learn structural information about the scheme before attempting to break a target ciphertext.
 This covers scenarios such as an attacker with temporary access to a decryption key or device, an insider who loses access privileges before the sensitive message is transmitted, or an adversary who can exploit decryption-related side channels during a setup phase.
 
-In the FHE context, CCA1 is a natural security target for schemes deployed in settings where the adversary may have had prior access to decryption capabilities, as it is the strongest classical indistinguishability-based notion compatible with homomorphic evaluation.
+In the FHE context, CCA1 is a natural security target for schemes deployed in settings where the adversary may have had prior access to decryption capabilities.
 
 ## Achieving This Notion
 
 Constructing CCA1-secure FHE is non-trivial. Generic transformations from CPA to CCA1 for standard encryption (e.g., using non-interactive zero-knowledge proofs in the Naor-Yung double encryption paradigm) are known, but adapting these to preserve homomorphic properties requires care, as known FHE schemes are usually not perfectly correct.
-Recent constructions make use of lattice trapdoors to try to achieve CCA1 leveled homomorphic encryption like [GG-GSW](https://eprint.iacr.org/2026/316).
+Nguyen's [GG-GSW](https://eprint.iacr.org/2026/316) achieves leveled IND-CCA1-secure FHE in the standard model without SNARKs under the delayed-target LWE (DT-LWE) assumption.
 
 ## Further Reading
 

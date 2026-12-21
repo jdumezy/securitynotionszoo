@@ -48,7 +48,7 @@ The $\mathsf{left}'$ and $\mathsf{right}'$ functions fall back to $\mathsf{Extra
 
 In the public-key setting, the vCCAD adversary can encrypt with chosen randomness on its own and submit the resulting ciphertexts for decryption via $\mathsf{Extract}'$. This subsumes the sCPAD model's randomness-controlled encryption oracle, hence vCCAD implies sCPAD.
 
-Encryption, challenge, and evaluation requests follow the same structure as the CPAD game.
+Encryption and challenge requests follow the CPAD game, while the adversary evaluates locally and submits ciphertexts directly for decryption.
 The scheme is vCCAD-secure if the adversary's advantage is negligible for all PPT adversaries.
 
 ## Attacks & Relevance

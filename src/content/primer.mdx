@@ -109,7 +109,7 @@ Whether the separation holds among FHE schemes is open, since the FHE witnesses 
 ## Circular Security
 
 Standard security definitions (like IND-CPA) guarantee that ciphertexts hide the underlying plaintext, provided the adversary's chosen messages *do not depend on the secret key*.
-**Circular security** (also called **Key-Dependent Message** or KDM security) is the property that a scheme remains secure even when the adversary is explicitly given encryptions of the secret key or functions of the secret key under its corresponding public key.
+**Circular security** is the special case of **Key-Dependent Message** (KDM) security in which the adversary is given a cycle of secret-key encryptions.
 
 Formally, an $\ell$-cycle arises when there exist key pairs $(pk_1, sk_1), \ldots, (pk_\ell, sk_\ell)$ such that $sk_i$ is encrypted under $pk_{i+1}$ (with indices wrapping around modulo $\ell$). The most critical case in FHE is a 1-cycle, where $sk$ is encrypted under its own $pk$.
 

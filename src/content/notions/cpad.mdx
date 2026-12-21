@@ -22,7 +22,8 @@ The initial intuition is that CPAD should be equivalent to CPA: since the advers
 However, this reasoning implicitly relies on the correctness of the FHE scheme.
 For approximate schemes such as CKKS, decryption returns values that differ slightly from the exact plaintext, and these small differences leak information about the LWE noise embedded in ciphertexts.
 Li and Micciancio demonstrated that this leakage is sufficient to practically recover the secret key, showing that CPAD security is strictly stronger than CPA security for approximate FHE.
-While initially only targeting CKKS, CPAD attacks have been extended to all LWE/RLWE-based FHE schemes.
+CPAD attacks have been extended to BFV, BGV, TFHE, and related exact schemes when decryption failures are reachable.
+[Checri et al. (ePrint 2026/203)](https://eprint.iacr.org/2026/203) rule out CPAD security for the HELLHO class.
 
 ## Formal Definition
 
@@ -46,7 +47,7 @@ For approximate FHE, $\mathsf{Dec}(S[l].c)$ can differ from the exact target val
 
 The original attack by Li and Micciancio targeted CKKS: by obtaining decryptions of legitimately computed ciphertexts, an adversary can reconstruct the secret key from the noise patterns.
 
-More recently, [Checri, Sirdey, Boudguiga, and Bultel (CRYPTO 2024)](https://eprint.iacr.org/2024/116) as well as [Cheon, Choe, Passelègue, Stehlé, and Suvanto (CCS 2024)](https://eprint.iacr.org/2024/127) demonstrated that schemes previously believed immune to CPAD attacks - including the "exact" schemes BFV, BGV, and TFHE - are also CPAD-insecure as soon as decryption errors can occur with non-negligible probability.
+More recently, [Checri et al. (CRYPTO 2024)](https://eprint.iacr.org/2024/116) and [Cheon et al. (CCS 2024)](https://eprint.iacr.org/2024/127) demonstrated CPAD attacks on exact schemes including BFV, BGV, and TFHE when decryption failures are reachable.
 This considerably broadened the scope of CPAD as a relevant security notion beyond the approximate FHE setting.
 
 CPAD security is relevant in any FHE deployment where the adversary can observe decrypted results of homomorphic computations it influences.

@@ -18,7 +18,7 @@ Adaptive Chosen Ciphertext Verification Attack (CCVA2) security, also known as I
 
 Historically, the notion was first formalised by Krohn in a 1999 Harvard undergraduate thesis as *illegal ciphertext attack* (IND-ICA), motivated by practical attacks that leak a single validity bit per query - Bleichenbacher's attack on RSA-PKCS#1 (CRYPTO 1998), the Hall-Goldberg-Schneier "reaction attack" on the McEliece and Ajtai-Dwork cryptosystems (ICICS 1999), and the Joye-Quisquater-Yung attack on EPOC (CT-RSA 2001). [Pandey, Sarkar, and Jhanwar (SPACE 2012)](https://link.springer.com/chapter/10.1007/978-3-642-34416-9_5) subsequently re-introduced the notion under the name CCVA and focused exclusively on the adaptive case; what they call CCVA corresponds to CCVA2 here. The full implication and separation picture relating CCVA2 to the other CCA-style notions was later established by [Das, Dutta, and Adhikari (ProvSec 2013)](https://link.springer.com/chapter/10.1007/978-3-642-41227-1_6).
 
-CCVA2 sits strictly between CCVA1 and CCA2 in the indistinguishability hierarchy: the trivial chain $\mathsf{IND\text{-}CCA2} \Rightarrow \mathsf{IND\text{-}CCVA2} \Rightarrow \mathsf{IND\text{-}CCVA1}$ holds by weakening each oracle in turn. CCVA2 is also *not* implied by CCA1 as a trivial weakening: Das et al. proved the one explicit separation $\mathsf{IND\text{-}CCVA2} \not\Rightarrow \mathsf{IND\text{-}CCA1}$ (Theorem 1) - Construction I of their paper is an explicit scheme that is IND-CCVA2 but not IND-CCA1 - and the trivial chain of implications from CCA1 only gives $\mathsf{IND\text{-}CCA1} \Rightarrow \mathsf{IND\text{-}CCVA1}$, not $\mathsf{IND\text{-}CCA1} \Rightarrow \mathsf{IND\text{-}CCVA2}$. Das et al. further strengthen the separation in the other direction by showing $\mathsf{IND\text{-}CCVA2} \wedge \mathsf{IND\text{-}CCA1} \not\Rightarrow \mathsf{IND\text{-}CCA1.5}$ (Theorem 3): even the conjunction of a pre-challenge decryption oracle and a both-phase verification oracle is not enough to reach the intermediate CCA1.5 notion. A full strict separation between CCA1 and CCVA2 is, to our knowledge, not stated explicitly in the paper.
+CCVA2 sits strictly between CCVA1 and CCA2 in the indistinguishability hierarchy: the trivial chain $\mathsf{IND\text{-}CCA2} \Rightarrow \mathsf{IND\text{-}CCVA2} \Rightarrow \mathsf{IND\text{-}CCVA1}$ holds by weakening each oracle in turn. CCVA2 is also *not* implied by CCA1 as a trivial weakening: Das et al. proved the one explicit separation $\mathsf{IND\text{-}CCVA2} \not\Rightarrow \mathsf{IND\text{-}CCA1}$ (Theorem 1) - Construction I of their paper is an explicit scheme that is IND-CCVA2 but not IND-CCA1 - and the trivial chain of implications from CCA1 only gives $\mathsf{IND\text{-}CCA1} \Rightarrow \mathsf{IND\text{-}CCVA1}$, not $\mathsf{IND\text{-}CCA1} \Rightarrow \mathsf{IND\text{-}CCVA2}$. Das et al. further strengthen the separation in the other direction by showing $\mathsf{IND\text{-}CCVA2} \wedge \mathsf{IND\text{-}CCA1} \not\Rightarrow \mathsf{IND\text{-}CCA1.5}$ (Theorem 3): even the conjunction of a pre-challenge decryption oracle and a both-phase verification oracle is not enough to reach the intermediate CCA1.5 notion. Pandey, Sarkar, and Jhanwar give an IND-CCA1-secure scheme that fails IND-CCVA2 (SPACE 2012, slides 33-37).
 
 ## Formal Definition
 
@@ -28,11 +28,11 @@ The IND-CCVA2 game is defined for a public-key encryption scheme $\Pi = (\mathsf
 2. **Phase 1 (pre-challenge):** $\mathcal{A}$ has access to a *ciphertext verification oracle* $\mathcal{O}_V(\cdot)$ defined by
 
 $$
-\mathcal{O}_V(c) = \begin{cases} \text{``valid''}, & \text{if } c = c^*, \\ \text{``valid''}, & \text{if } \mathsf{Dec}(sk, c) \neq \bot, \\ \text{``invalid''}, & \text{if } \mathsf{Dec}(sk, c) = \bot. \end{cases}
+\mathcal{O}_V(c) = \begin{cases} \text{``valid''}, & \text{if } \mathsf{Dec}(sk, c) \neq \bot, \\ \text{``invalid''}, & \text{if } \mathsf{Dec}(sk, c) = \bot. \end{cases}
 $$
 
 3. **Challenge:** $\mathcal{A}$ outputs two equal-length messages $(m_0, m_1)$. The challenger samples $b \xleftarrow{\textdollar} \{0,1\}$, computes $c^* \leftarrow \mathsf{Enc}(pk, m_b)$, and sends $c^*$ to $\mathcal{A}$.
-4. **Phase 2 (post-challenge):** $\mathcal{A}$ **retains** access to $\mathcal{O}_V(\cdot)$ and may query arbitrary ciphertexts, including the challenge ciphertext $c^*$ itself (which is answered with "valid" by explicit convention).
+4. **Phase 2 (post-challenge):** $\mathcal{A}$ may query any ciphertext $c$. The oracle returns "valid" if $c = c^*$ and otherwise returns $\mathcal{O}_V(c)$.
 5. **Guess:** $\mathcal{A}$ outputs a guess $b'$.
 
 The advantage is defined as:
@@ -51,7 +51,7 @@ The CCVA2 adversary is the classical *reaction* or *judge-oracle* attacker: some
 
 In contrast to CCA2, which requires resistance against a full post-challenge decryption oracle, CCVA2 only demands resistance to a post-challenge validity check. This weaker requirement makes CCVA2 a useful stepping stone in the hierarchy: many schemes that fail CCA2 still satisfy CCVA2 (e.g. the Cramer-Shoup Lite scheme under DDH), and schemes whose ciphertext space already coincides with $\mathcal{C}$ satisfy CCVA2 as soon as they are CPA-secure.
 
-The non-trivial relationship with CCA1 is the most subtle feature of CCVA2 and is what motivates the CCA1.5 notion proposed by Das et al.: CCVA2 does not imply CCA1 (Theorem 1), no trivial implication goes from CCA1 to CCVA2, and even the conjunction of CCA1 and CCVA2 falls short of CCA1.5 (Theorem 3).
+The relationship with CCA1 motivates the CCA1.5 notion proposed by Das et al. CCA1 and CCVA2 are incomparable, and even their conjunction falls short of CCA1.5 (Das et al., Theorem 3).
 
 ## Achieving This Notion
 
