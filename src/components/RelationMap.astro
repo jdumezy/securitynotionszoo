@@ -31,7 +31,9 @@ notions.forEach(notion => {
 });
 ---
 
-<div class="mermaid-container w-full overflow-x-auto flex justify-center py-4 bg-transparent min-h-[300px] flex items-center" data-mermaid={mermaidGraph} data-conditional={conditionalEdges.join(',')}>
+<p class="md:hidden px-4 pt-2 text-xs text-slate-500 dark:text-slate-400">Scroll sideways to see the whole map.</p>
+
+<div class="mermaid-container w-full overflow-x-auto flex justify-start md:justify-center py-4 bg-transparent min-h-[300px] items-center" data-mermaid={mermaidGraph} data-conditional={conditionalEdges.join(',')}>
 </div>
 
 <ul class="relation-legend flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 pb-4 text-xs text-slate-600 dark:text-slate-400">
@@ -137,6 +139,8 @@ notions.forEach(notion => {
 
 <style is:global>
   .mermaid-container a { text-decoration: none; }
+  /* On small screens keep the map at a readable size and let it scroll sideways. */
+  @media (max-width: 767px) { .mermaid-container svg { min-width: 680px; } }
   .mermaid-container .node rect { rx: 8px; ry: 8px; }
   .mermaid-container .node { transition: filter 0.15s; }
   .mermaid-container .node:hover { filter: brightness(1.15); cursor: pointer; }
