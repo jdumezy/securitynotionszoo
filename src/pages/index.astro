@@ -5,6 +5,19 @@ import { getCollection } from "astro:content";
 
 const allNotions = await getCollection("notions");
 const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.tags))).sort();
+const oracleTags = allTags.filter((tag) => tag.endsWith("oracle"));
+const propertyTags = allTags.filter((tag) => !tag.endsWith("oracle"));
+const tagGroups = [
+  { label: "Oracle", tags: oracleTags },
+  { label: "Property", tags: propertyTags },
+];
+// Same classes as the relation map: FHE-compatible, restricted, FHE-incompatible.
+const compatibility = (tags: string[]) =>
+  tags.includes("FHE-compatible")
+    ? { dot: "bg-emerald-600 dark:bg-emerald-400", label: "FHE-compatible" }
+    : tags.includes("FHE-incompatible")
+      ? { dot: "bg-rose-600 dark:bg-rose-400", label: "FHE-incompatible" }
+      : { dot: "bg-amber-600 dark:bg-amber-400", label: "Compatible in restricted cases" };
 ---
 
 <BaseLayout
@@ -19,29 +32,26 @@ const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.ta
       Security Notions Zoo
     </h1>
     <p
-      class="text-lg text-slate-600 dark:text-slate-400 text-justify transition-colors mb-4"
+      class="text-lg leading-relaxed text-slate-600 dark:text-slate-400 transition-colors mb-4"
     >
       A taxonomy of cryptographic security notions, focusing on Fully
       Homomorphic Encryption (FHE).
     </p>
     <p
-      class="text-lg text-slate-600 dark:text-slate-400 text-justify transition-colors"
+      class="text-lg leading-relaxed text-slate-600 dark:text-slate-400 transition-colors"
     >
       Because most FHE constructions rely on lattices, interesting things happen
       due to ciphertext malleability and inherent noise. This has led to the
       definition of a wide variety of specialized attacks and security notions.
       The relationship map below illustrates this landscape of alternative
-      security definitions tailored for FHE. Directed arrows indicate
-      theoretical implications (<span class="font-serif italic">A</span> &rarr; <span
-        class="font-serif italic">B</span
-      > means <span class="font-serif italic">A</span> implies <span
-        class="font-serif italic">B</span
-      >, i.e. that <span class="font-serif italic">A</span> is (usually) a strictly
-      stronger notion than <span class="font-serif italic">B</span>). Click on
-      any notion in the graph or the list below for more information.
+      security definitions tailored for FHE.
+      An arrow A &rarr; B means every scheme secure under A is secure under B.
+      A dashed arrow means the implication holds only under the stated condition.
+      Strictness requires a separate result.
+      Click on any notion in the graph or the list below for more information.
     </p>
     <p
-      class="text-lg text-slate-600 dark:text-slate-400 text-justify transition-colors mt-4"
+      class="text-lg leading-relaxed text-slate-600 dark:text-slate-400 transition-colors mt-4"
     >
       For more information on the different game variations, see the <a
         href="/flavors/"
@@ -79,6 +89,7 @@ const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.ta
       >
         All Notions (<span id="notions-count">{allNotions.length}</span>)
       </h2>
+      <button id="filter-clear" type="button" class="hidden ml-auto mr-6 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">Clear filter</button>
       <a
         href="/notions/all/"
         class="text-sky-600 dark:text-accent hover:text-sky-500 dark:hover:text-sky-300 text-sm font-medium transition-colors decoration-transparent"
@@ -86,11 +97,18 @@ const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.ta
       >
     </div>
 
-    <div class="flex flex-wrap gap-2 mb-8" id="tag-filters">
-      <button class="filter-btn active px-3 py-1.5 text-sm font-medium rounded-md transition-colors bg-sky-600 text-white dark:bg-accent hover:opacity-90" data-tag="all">All</button>
+    <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="tag-filters" class="md:hidden mb-4 px-3 py-1.5 text-sm rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Filter by tag</button>
+    <div class="hidden md:block mb-8 space-y-3" id="tag-filters">
       {
-        allTags.map((tag) => (
-          <button class="filter-btn px-3 py-1.5 text-sm font-medium rounded-md transition-colors bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700" data-tag={tag}>{tag}</button>
+        tagGroups.map((group) => (
+          <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <span class="sm:w-20 shrink-0 sm:pt-1.5 text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.label}</span>
+            <div class="flex flex-wrap gap-2">
+              {group.tags.map((tag) => (
+                <button type="button" class="filter-btn px-2.5 py-1 text-xs sm:text-sm rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-500 transition-colors" data-tag={tag}>{tag}</button>
+              ))}
+            </div>
+          </div>
         ))
       }
     </div>
@@ -100,11 +118,12 @@ const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.ta
         allNotions.map((notion) => (
           <a
             href={`/notions/${notion.slug}/`}
-            class="notion-card block group no-underline decoration-transparent"
+            class="notion-card group no-underline decoration-transparent"
             data-tags={notion.data.tags.join(',')}
           >
             <article class="h-full bg-white dark:bg-slate-800/20 rounded-xl p-6 border border-slate-200 dark:border-slate-700/50 hover:border-slate-400 dark:hover:border-slate-500 transition-all hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:shadow-lg hover:-translate-y-1">
-              <h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-accent mb-2 transition-colors">
+              <h3 class="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-accent mb-2 transition-colors">
+                <span class={`inline-block w-2.5 h-2.5 rounded-full ${compatibility(notion.data.tags).dot}`} title={compatibility(notion.data.tags).label} aria-label={compatibility(notion.data.tags).label}></span>
                 {notion.data.acronym}
               </h3>
               <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 line-clamp-2 transition-colors">
@@ -114,8 +133,8 @@ const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.ta
                 {notion.data.description}
               </p>
               <div class="flex flex-wrap gap-2 mt-auto">
-                {notion.data.tags.map((tag) => (
-                  <span class="px-2 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 rounded-md transition-colors">
+                {notion.data.tags.filter((tag) => tag !== "FHE-compatible" && tag !== "FHE-incompatible").map((tag) => (
+                  <span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors">
                     {tag}
                   </span>
                 ))}
@@ -129,37 +148,36 @@ const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.ta
 
   <script>
     function setupFilters() {
-      const buttons = document.querySelectorAll('.filter-btn');
+      const chips = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
       const cards = document.querySelectorAll('.notion-card');
       const countEl = document.getElementById('notions-count');
+      const clearEl = document.getElementById('filter-clear');
+      const ACTIVE = ['bg-sky-600', 'border-sky-600', 'text-white', 'dark:bg-sky-500', 'dark:border-sky-500', 'dark:text-slate-900'];
+      let selected: string | null = null;
 
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          buttons.forEach((b) => {
-            b.classList.remove('active', 'bg-sky-600', 'text-white', 'dark:bg-accent', 'hover:opacity-90');
-            b.classList.add('bg-slate-200', 'text-slate-700', 'dark:bg-slate-800', 'dark:text-slate-300', 'hover:bg-slate-300', 'dark:hover:bg-slate-700');
-          });
-
-          btn.classList.remove('bg-slate-200', 'text-slate-700', 'dark:bg-slate-800', 'dark:text-slate-300', 'hover:bg-slate-300', 'dark:hover:bg-slate-700');
-          btn.classList.add('active', 'bg-sky-600', 'text-white', 'dark:bg-accent', 'hover:opacity-90');
-
-          const selectedTag = btn.getAttribute('data-tag') || '';
-          let visibleCount = 0;
-
-          cards.forEach((card) => {
-            const tags = card.getAttribute('data-tags')?.split(',') || [];
-            if (selectedTag === 'all' || tags.includes(selectedTag)) {
-              card.classList.remove('hidden');
-              card.classList.add('block');
-              visibleCount++;
-            } else {
-              card.classList.remove('block');
-              card.classList.add('hidden');
-            }
-          });
-
-          if (countEl) countEl.textContent = visibleCount.toString();
+      // Clicking the active chip again, or "Clear filter", shows every notion.
+      const apply = (tag: string | null) => {
+        selected = tag;
+        chips.forEach((chip) => ACTIVE.forEach((c) => chip.classList.toggle(c, chip.dataset.tag === tag)));
+        let visible = 0;
+        cards.forEach((card) => {
+          const tags = card.getAttribute('data-tags')?.split(',') || [];
+          const show = tag === null || tags.includes(tag);
+          card.classList.toggle('hidden', !show);
+          if (show) visible++;
         });
+        if (countEl) countEl.textContent = visible.toString();
+        clearEl?.classList.toggle('hidden', tag === null);
+      };
+
+      chips.forEach((chip) => chip.addEventListener('click', () => apply(selected === chip.dataset.tag ? null : chip.dataset.tag ?? null)));
+      clearEl?.addEventListener('click', () => apply(null));
+
+      const toggle = document.getElementById('filter-toggle');
+      const panel = document.getElementById('tag-filters');
+      toggle?.addEventListener('click', () => {
+        const open = panel?.classList.toggle('hidden') === false;
+        toggle.setAttribute('aria-expanded', String(open));
       });
     }
 

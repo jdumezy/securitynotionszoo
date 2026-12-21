@@ -17,12 +17,12 @@ implied_by: []
 Chosen Ciphertext Attack 2 (CCA2) security, also known as IND-CCA2 or adaptive chosen ciphertext security, is the strongest standard indistinguishability-based security notion for encryption.
 It extends CCA1 by allowing the adversary to continue querying the decryption oracle *even after* receiving the challenge ciphertext, with the sole restriction that it may not submit the challenge ciphertext itself for decryption.
 
-CCA2 sits at the top of the classical hierarchy of indistinguishability notions: IND-CPA $\Leftarrow$ IND-CCA1 $\Leftarrow$ IND-CCA2, where both implications are strict [[BDJR97](https://web.cs.ucdavis.edu/~rogaway/papers/sym-enc.pdf), [BDPR98](https://www.di.ens.fr/david.pointcheval/Documents/Papers/1998_crypto.pdf)].
+CCA2 sits at the top of the classical hierarchy of indistinguishability notions: IND-CPA $\Leftarrow$ IND-CCA1 $\Leftarrow$ IND-CCA2, where both implications are strict [[BDPR98](https://www.di.ens.fr/david.pointcheval/Documents/Papers/1998_crypto.pdf)].
 CCA2 captures a very powerful adversary model: one who can adaptively craft decryption queries based on the challenge ciphertext, attempting to extract information through related ciphertexts.
 This notion is considered the gold standard for general-purpose public-key encryption, although it is sometimes criticized for being too strong.
-As with CPA, the single-challenge and multiple-challenge variants of CCA2 are equivalent [[BDPR98](https://www.di.ens.fr/david.pointcheval/Documents/Papers/1998_crypto.pdf)].
+As with CPA, the single-challenge and multiple-challenge variants of CCA2 are equivalent (Bellare, Boldyreva, and Micali, Eurocrypt 2000).
 
-In the FHE context, CCA2 is incompatible with homomorphic evaluation. Given a challenge ciphertext $c^*$ encrypting $m_b$, an adversary can homomorphically compute, say, $c' \leftarrow \mathsf{Eval}(f, c^*)$ for a known function $f$, then query the decryption oracle on $c'$ to recover $f(m_b)$, which trivially distinguishes $m_0$ from $m_1$ if $f(m_0) \neq f(m_1)$.
+In the FHE context, CCA2 is incompatible with homomorphic evaluation. Given a challenge ciphertext $c^*$, an adversary can evaluate a supported function $f$ that changes both candidate messages and keeps their outputs distinct. Correct evaluation yields a ciphertext $c' \neq c^*$ whose decryption reveals $f(m_b)$ and distinguishes the two messages.
 
 ## Formal Definition
 
@@ -48,13 +48,13 @@ The scheme is IND-CCA2 secure if this advantage is negligible for all PPT advers
 CCA2 security prevents an adversary from exploiting the malleability of ciphertexts.
 Classic attacks thwarted by CCA2 include [Bleichenbacher's attack on RSA PKCS#1 v1.5](https://link.springer.com/chapter/10.1007/BFb0055716), where an adversary multiplies a target ciphertext by known values and uses a decryption oracle (via error messages) to gradually recover the plaintext, as well as padding oracle attacks more generally.
 For standard (non-homomorphic) encryption, CCA2 is the expected security level in practice.
-It is required for secure key transport, hybrid encryption, and any setting where ciphertexts travel over channels controlled by an adversary.
+It suffices for applications such as key transport and hybrid encryption.
 
 For FHE, this fundamental incompatibility has driven research into relaxed CCA-type notions that accommodate homomorphic evaluation (such as CCA1, funcCPA, CPAD, or vCCA).
 
 ## Achieving This Notion
 
-For standard public-key encryption, CCA2 security is achieved through several well-known paradigms: the [Cramer and Shoup (CRYPTO 1998)](https://link.springer.com/chapter/10.1007/BFb0055717) scheme (the first practical CCA2-secure scheme without random oracles), the [Fujisaki and Okamoto (PKC 1999)](https://link.springer.com/chapter/10.1007/3-540-48405-1_34) transform (in the random oracle model, widely used in post-quantum KEMs such as those in the NIST standards), and OAEP for RSA-based encryption. In the lattice setting, CCA2-secure (non-homomorphic) encryption can be built from LWE using standard transformations.
+For standard public-key encryption, CCA2 security is achieved through several well-known paradigms: the [Cramer and Shoup (CRYPTO 1998)](https://link.springer.com/chapter/10.1007/BFb0055717) scheme (the first practical CCA2-secure scheme without random oracles), the [Fujisaki and Okamoto (CRYPTO 1999, LNCS 1666, pp. 537-554)](https://link.springer.com/chapter/10.1007/3-540-48405-1_34) transform (in the random oracle model, widely used in post-quantum KEMs such as those in the NIST standards), and OAEP for RSA-based encryption. In the lattice setting, CCA2-secure (non-homomorphic) encryption can be built from LWE using standard transformations.
 
 
 ## Further Reading

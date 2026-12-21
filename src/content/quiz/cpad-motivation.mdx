@@ -6,9 +6,9 @@ choices:
   - "Because the adversary in CPAD learns the secret key after the challenge"
   - "Because CPAD forbids the adversary from using the encryption oracle"
 correct: 0
-explanation: "The CPAD decryption oracle only accepts *legitimate* ciphertexts, i.e. ciphertexts derived from prior encryption and evaluation queries on adversary-chosen plaintexts. For a correct FHE scheme, $\\mathsf{Dec}(c)$ equals the plaintext the adversary already knows, so the oracle is useless and CPAD collapses to CPA. For approximate FHE (CKKS), $\\mathsf{Dec}(c)$ differs slightly from the exact plaintext, and this difference encodes the LWE noise. Li and Micciancio (2021) showed this is enough to recover the secret key, proving CPAD is strictly stronger than CPA in the approximate regime."
+explanation: "The CPAD decryption oracle only accepts ciphertexts recorded by prior encryption or evaluation queries whose left and right outputs agree. For a correct FHE scheme, $\\mathsf{Dec}(c)$ equals the plaintext the adversary already knows, so the oracle is useless and CPAD collapses to CPA. For approximate FHE (CKKS), $\\mathsf{Dec}(c)$ differs slightly from the exact plaintext, and this difference encodes the LWE noise. Li and Micciancio (2021) showed this is enough to recover the secret key, proving CPAD is strictly stronger than CPA in the approximate regime."
 relatedNotion: "cpad"
 tags: ["cpad", "fhe"]
 ---
 
-In the CPAD game, the decryption oracle returns $\mathsf{Dec}(c)$ for ciphertexts derived from prior encryption and evaluation queries. Why does this make **CPAD strictly stronger than CPA** for approximate FHE schemes like CKKS?
+In the CPAD game, the decryption oracle returns $\mathsf{Dec}(c)$ for ciphertexts recorded by prior encryption or evaluation queries when their left and right outputs agree. Why does this make **CPAD strictly stronger than CPA** for approximate FHE schemes like CKKS?

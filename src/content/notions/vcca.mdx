@@ -1,15 +1,19 @@
 ---
 title: "Verifiable Chosen Ciphertext Attack"
 acronym: "vCCA"
-description: "CCA2 relaxation for FHE using a SNARK-based extractor to filter post-challenge decryption queries derived from the challenge ciphertext."
-tags: ["Filtered adaptive decryption oracle", "FHE-compatible", "SNARK-based"]
+description: "CCA2 relaxation for FHE using an extractor to filter post-challenge decryption queries derived from the challenge ciphertext."
+tags: ["Filtered adaptive decryption oracle", "FHE-compatible"]
 introduced_in:
   - title: "Fully Homomorphic Encryption beyond IND-CCA1 Security: Integrity through Verifiability"
     authors: ["Mark Manulis", "Jérôme Nguyen"]
     year: 2024
     link: "https://eprint.iacr.org/2024/202"
-implies: ["HCCA", "SA", "CCA1.5", "IV-CCA"]
+implies: ["HCCA", "CCA1.5", "IV-CCA", "CCA1"]
 implied_by: ["vCCAD"]
+conditions:
+  CCA1.5: "correct FHE"
+  HCCA: "same composition-closed unary family"
+  IV-CCA: "correct, single hop"
 ---
 
 ## Overview
@@ -20,15 +24,16 @@ The decryption function rejects any ciphertext that fails verification.
 
 The motivation arises from the fundamental tension between CCA2 security and homomorphic evaluation: CCA2 prevents any meaningful ciphertext transformation, which is exactly what FHE enables.
 Meanwhile, CCA1 does not provide post-challenge decryption access.
-vCCA occupies a middle ground: it grants the adversary a post-challenge decryption oracle (like CCA2), but this oracle rejects any ciphertext that is a byproduct of the challenge ciphertext - identified by means of a witness extractor derived from an underlying SNARK.
-This filters out exactly the queries that would allow trivial wins via homomorphic manipulation of the challenge, while still permitting decryption of unrelated ciphertexts.
+vCCA occupies a middle ground: it grants the adversary a post-challenge decryption oracle (like CCA2), but this oracle rejects any ciphertext that is a byproduct of the challenge ciphertext - identified by a sound witness extractor.
+The filter rejects every query whose extracted input list contains the challenge.
 
-Manulis and Nguyen proved that vCCA is strictly stronger than CCA1 and strictly weaker than CCA2.
+Manulis and Nguyen proved that vCCA is strictly stronger than CCA1. Their placement of vCCA below CCA2 goes through RCCA (Theorem 5), whose proof fails (see [RCCA](/notions/rcca/)).
+Their Definition 6 gives the implication to CCA1 directly because the pre-challenge decryption oracle is unrestricted.
 Importantly, the single-challenge and multi-challenge variants of vCCA are equivalent, as the standard hybrid argument applies: the extractor-based filtering prevents an adversary from detecting the transition point in a hybrid game.
 
 ## Formal Definition
 
-The vCCA security game assumes the encryption scheme is augmented with a PPT witness extractor $\mathsf{Extract}: \mathcal{C} \times \mathcal{X} \to (\mathcal{F}_H \cup \{\mathsf{id}\}) \times \mathcal{C}^*$ such that for an evaluated ciphertext $c = \mathsf{Eval}(f, c_1, \ldots, c_K)$, we have $\mathsf{Extract}(c) = (f, c_1, \ldots, c_K)$, and for a fresh ciphertext, $\mathsf{Extract}(c) = (\mathsf{id}, c)$.
+Manulis and Nguyen require a sound PPT extractor $\mathsf{Extract}$ for a supported function family, with optional auxiliary information excluding the decryption key. Its extracted inputs are fresh, and applying the extracted function to their decryptions matches the queried decryption up to indistinguishability. In the formulation of Brzuska et al. used below, extraction returns $(f, c_1, \ldots, c_K)$ for evaluated ciphertexts and $(\mathsf{id}, c)$ for fresh ciphertexts.
 
 The game proceeds as a standard CCA2 game with two decryption phases:
 
@@ -47,7 +52,8 @@ In an FHE deployment, a decryption oracle naturally arises whenever the secret k
 The vCCA decryption oracle blocks exactly these queries.
 
 However, vCCA was originally defined and studied under the correctness assumption.
-In the correct regime (negligible decryption errors), vCCA and vCCAD are equivalent [BCF+25, Prop. 5.6]. In the general regime (approximate FHE), vCCAD is strictly stronger [BCF+25, Prop. 5.7].
+Under correctness and a well-formedness assumption on the adversary, vCCA and vCCAD coincide (Propositions 7, 12 and 13 of ePrint 2024/812).
+In the general regime, vCCAD is strictly stronger (Proposition 8 of ePrint 2024/812).
 In the general regime where approximate FHE schemes are allowed, vCCA does not imply CPAD security - it only implies the weaker $\mathsf{CPAD}_1$ variant.
 Conversely, CPAD does not imply vCCA.
 This means that for approximate FHE deployments, vCCA alone may be insufficient: the decryption oracle leakage exploited by CPAD attacks is orthogonal to the malleability attacks that vCCA prevents.
@@ -59,7 +65,7 @@ The general strategy is to augment the scheme with proof machinery: fresh cipher
 The decryption function returns $\bot$ when verification fails.
 
 Specific blueprints include Encrypt-then-Sign (private key, using SUF-CMA signatures), Encrypt-then-MAC (private key, using a MAC), CCA2-Companion-Ciphertext (public key, designated verifier, pairing an FHE ciphertext with a CCA2-encrypted copy of the message and randomness), and a Naor-Yung-based construction (public key, public verifier).
-A fifth blueprint, **Encrypt-then-Prove** [Brzuska et al., CIC 2025], replaces the signature with a publicly verifiable zk-SNARK for the well-formedness language, achieving the first compact, publicly verifiable vCCAD (and hence vCCA) construction in the public-key setting.
+A fifth blueprint, **Encrypt-then-Prove** [Brzuska et al., CIC 2025], achieves compact public-key vCCAD using a publicly verifiable zk-SNARK for well-formedness and an evaluation SNARK that can be publicly verifiable or designated-verifier.
 All require a SNARK for the language of correct homomorphic evaluations.
 
 ## Further Reading
@@ -67,4 +73,6 @@ All require a SNARK for the language of correct homomorphic evaluations.
 The vCCA notion was introduced in [Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202).
 [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) clarified the relationship between vCCA and CPAD: $\mathsf{vCCA}^{SC}$ implies $\mathsf{CPAD}_1$ but neither implies nor is implied by $\mathsf{CPAD}_2$ or full $\mathsf{CPAD}$, contrary to informal claims in the original paper.
 They also established that $\mathsf{vCCA}^{SC} \equiv \mathsf{vCCA}$ (the multi-challenge variant adds no strength) and that $\mathsf{vCCA}^{SC} \prec \mathsf{vCCAD}^{SC}$ in the general regime - motivating the stronger vCCAD notion.
-For the broader landscape of CCA relaxations for FHE, see also [Viand, Knabenhans, and Hithnawi (arXiv 2023)](https://arxiv.org/abs/2301.07041) who proposed CCA1-secure verifiable FHE constructions.
+In the correct single-hop setting, vCCA implies [IV-CCA](/notions/ivcca/).
+[Viand, Knabenhans, and Hithnawi (arXiv 2023)](https://arxiv.org/abs/2301.07041) proposed a fixed-function CCA1-style notion for verifiable FHE.
+[Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202) show that the generic construction fails even that guarantee.

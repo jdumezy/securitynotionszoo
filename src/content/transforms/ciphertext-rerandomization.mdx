@@ -2,7 +2,7 @@
 name: "Ciphertext re-randomization"
 from: ["CPA"]
 to: "sCPAD"
-assumption: "Re-randomizable fresh ciphertexts (ACER correctness)"
+assumption: "Statistically correct public-key FHE with perfectly correct, re-randomizable fresh ciphertexts"
 category: "fhe"
 paper:
   title: "Drifting Towards Better Error Probabilities in Fully Homomorphic Encryption Schemes"
@@ -12,6 +12,6 @@ paper:
 tags: ["randomness", "acer"]
 ---
 
-If a statistically correct FHE scheme has **re-randomizable ciphertexts** and fresh ciphertexts are perfectly correct, then re-randomizing each input ciphertext before evaluation yields **ACER correctness** (adversarial correctness with evaluation re-randomization). This removes the ability of a sCPAD adversary to exploit their control over encryption randomness to force correlated failures.
+If a statistically correct FHE scheme has **re-randomizable ciphertexts** and fresh ciphertexts are perfectly correct, then re-randomizing each input ciphertext before evaluation yields **ACER correctness**, meaning statistical correctness under adversarially chosen encryption randomness. This removes the ability of a sCPAD adversary to exploit their control over encryption randomness to force correlated failures.
 
-The transform is essentially a hygiene rule: "before you evaluate, re-randomize". It converts the guarantees you had as a plain CPA-secure scheme with malleable fresh ciphertexts into the stronger sCPAD regime without changing the underlying scheme.
+The transform is essentially a hygiene rule: "before you evaluate, re-randomize". With a CPA-secure base, this change to evaluation yields sCPAD security.

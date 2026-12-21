@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "node scripts/og-cards.mjs && astro build && node scripts/indexnow.mjs",
     "og": "node scripts/og-cards.mjs",
+    "check:graph": "node src/lib/check-graph.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

@@ -18,6 +18,13 @@ interface SlotOption {
   description: string;
 }
 
+const semanticFilter: SlotOption = {
+  id: "vccad",
+  label: "Decryption, semantic filter",
+  description:
+    "Extracts the function and its input ciphertexts, then refuses decryption if the left and right evaluations differ (vCCAD-style).",
+};
+
 const slots: Record<SlotKey, { label: string; options: SlotOption[] }> = {
   pre: {
     label: "Pre-challenge oracle",
@@ -38,14 +45,15 @@ const slots: Record<SlotKey, { label: string; options: SlotOption[] }> = {
         id: "validity",
         label: "Validity check",
         description:
-          "The oracle only reveals whether a submitted ciphertext is valid, never the plaintext.",
+          "The oracle returns a validity bit, which can still leak plaintext information.",
       },
       {
         id: "legit",
         label: "Legitimate ciphertexts only",
         description:
-          "The oracle accepts only ciphertexts derived from prior encryption or homomorphic evaluation queries (CPAD-style).",
+          "Decrypts only recorded ciphertexts whose left and right outputs agree (CPAD-style).",
       },
+      semanticFilter,
       {
         id: "func",
         label: "Functional re-encryption",
@@ -83,27 +91,22 @@ const slots: Record<SlotKey, { label: string; options: SlotOption[] }> = {
       },
       {
         id: "vcca",
-        label: "Decryption, SNARK derivation filter",
+        label: "Decryption, derivation filter",
         description:
-          "A SNARK-based extractor rejects ciphertexts that are derivations of c*, but decrypts everything else (vCCA-style).",
+          "A sound extractor identifies the input ciphertexts. The oracle refuses decryption if c* is among them (vCCA-style).",
       },
-      {
-        id: "vccad",
-        label: "Decryption, semantic filter",
-        description:
-          "Refuses queries whose declared function f satisfies f(m0) \u2260 f(m1); combines malleability and noise-leakage protection (vCCAD-style).",
-      },
+      semanticFilter,
       {
         id: "legit",
         label: "Legitimate ciphertexts only",
         description:
-          "Continues to decrypt only ciphertexts derived from prior legitimate queries (CPAD-style), with no syntactic or semantic filter on top.",
+          "Continues to decrypt only recorded ciphertexts whose left and right outputs agree (CPAD-style).",
       },
       {
         id: "validity",
         label: "Validity check",
         description:
-          "Adaptive validity oracle: accept/reject only, no plaintext leakage (CCA1.5 / CCVA2-style).",
+          "Returns a validity bit, which can still leak plaintext information (CCA1.5 / CCVA2-style).",
       },
       {
         id: "func",
@@ -181,7 +184,7 @@ const rawSpecs: Array<Omit<NotionSpec, "title" | "slug">> = [
     post: "none",
     randomness: "challenger",
     explanation:
-      "CCVA1 restricts the pre-challenge oracle to a validity check, never revealing plaintext content. Strictly weaker than CCA1.",
+      "CCVA1's pre-challenge oracle returns a validity bit, which can still leak plaintext information. Strictly weaker than CCA1.",
   },
   {
     acronym: "CCVA2",
@@ -197,7 +200,7 @@ const rawSpecs: Array<Omit<NotionSpec, "title" | "slug">> = [
     post: "legit",
     randomness: "challenger",
     explanation:
-      "CPAD gives the adversary a constrained decryption oracle that only accepts ciphertexts derived from prior encryption or homomorphic evaluation queries. The oracle is operational throughout, with no phase distinction.",
+      "CPAD decrypts only ciphertexts recorded by prior encryption or evaluation queries whose left and right outputs agree. The same oracle is available throughout the game.",
   },
   {
     acronym: "sCPAD",
@@ -237,15 +240,15 @@ const rawSpecs: Array<Omit<NotionSpec, "title" | "slug">> = [
     post: "vcca",
     randomness: "challenger",
     explanation:
-      "vCCA uses a SNARK-based witness extractor to decide whether a post-challenge query is derived from c*. If it is, the oracle refuses; otherwise it decrypts normally.",
+      "vCCA uses a sound extractor, which can be implemented with a SNARK. The post-challenge oracle refuses queries with c* among the extracted inputs and decrypts the rest.",
   },
   {
     acronym: "vCCAD",
-    pre: "legit",
+    pre: "vccad",
     post: "vccad",
     randomness: "challenger",
     explanation:
-      "vCCAD strengthens vCCA for approximate FHE. Pre-challenge it uses CPAD's constrained legitimate decryption; post-challenge it filters queries semantically, refusing any where f(m0) \u2260 f(m1).",
+      "vCCAD applies the same semantic filter to every decryption query. It extracts the function and its input ciphertexts and refuses decryption if the left and right evaluations differ. The adversary performs evaluations locally.",
   },
 ];
 

@@ -2,14 +2,16 @@
 title: "Verifiable Chosen Ciphertext Attack with Decryption"
 acronym: "vCCAD"
 description: "Strengthens vCCA to cover approximate FHE by combining semantic malleability filtering with CPAD-style noise-leakage protection."
-tags: ["Filtered adaptive decryption oracle", "FHE-compatible", "SNARK-based", "Noise Probing"]
+tags: ["Filtered adaptive decryption oracle", "FHE-compatible", "Noise probing"]
 introduced_in:
   - title: "Relations among new CCA security notions for approximate FHE"
     authors: ["Chris Brzuska", "Sébastien Canard", "Caroline Fontaine", "Duong Hieu Phan", "David Pointcheval", "Marc Renard", "Renaud Sirdey"]
     year: 2025
     link: "https://eprint.iacr.org/2024/812"
-implies: ["vCCA", "sCPAD"]
-implied_by: ["RCCA"]
+implies: ["vCCA", "sCPAD", "CPAD", "SA"]
+implied_by: []
+conditions:
+  sCPAD: "public key"
 ---
 
 ## Overview
@@ -19,13 +21,15 @@ While vCCA was defined and studied by Manulis and Nguyen only under the correctn
 
 The key insight is that vCCA's post-challenge decryption oracle filters ciphertexts based on whether the challenge ciphertext appears among their extracted inputs (a syntactic check).
 vCCAD instead uses a semantic check: it filters ciphertexts based on whether the left and right plaintext evaluations (corresponding to the two challenge messages) differ.
-A ciphertext derived from the challenge is accepted by the vCCAD oracle if the homomorphic function evaluated on it produces the same result regardless of which challenge message was encrypted - meaning the decryption result cannot help the adversary distinguish.
+A ciphertext derived from the challenge is accepted by the vCCAD oracle if the two ideal evaluations agree, including when both are bottom. Actual decryption can still leak information, which vCCAD security must rule out.
 
-This semantic filtering is strictly more permissive than vCCA's syntactic filtering (every ciphertext accepted by vCCA is also accepted by vCCAD, but not vice versa), making vCCAD a seemingly weaker game.
+For the same challenge history, vCCAD's semantic filter admits every query allowed by vCCA's syntactic filter and can also admit some challenge-dependent queries.
 Yet because vCCAD also inherits CPAD-style tracking of left and right messages across all oracle queries, it captures both the malleability attacks that vCCA prevents and the noise-leakage attacks that CPAD prevents.
 
-Brzuska et al. proved that vCCAD is the strongest CCA security notion known to be achievable by FHE in the general regime, with strict implications $\mathsf{CPAD} \prec \mathsf{vCCAD}$ and $\mathsf{vCCA} \prec \mathsf{vCCAD}$.
-In the correct regime, however, vCCAD and vCCA are all equivalent.
+Brzuska et al. describe vCCAD as the strongest CCA security notion known so far to be achievable by FHE in the general regime.
+They prove the strict implications $\mathsf{CPAD} \prec \mathsf{vCCAD}$ and $\mathsf{vCCA} \prec \mathsf{vCCAD}$ in the general regime, and give construction blueprints for vCCAD under SNARK assumptions.
+Lemma 1 of [Brzuska et al. (ePrint 2024/812)](https://eprint.iacr.org/2024/812) gives the implication from vCCAD to CPAD.
+Under correctness and their well-formedness assumption, vCCAD and vCCA coincide (Propositions 7, 12 and 13).
 
 ## Formal Definition
 
@@ -44,23 +48,26 @@ The $\mathsf{left}'$ and $\mathsf{right}'$ functions fall back to $\mathsf{Extra
 
 In the public-key setting, the vCCAD adversary can encrypt with chosen randomness on its own and submit the resulting ciphertexts for decryption via $\mathsf{Extract}'$. This subsumes the sCPAD model's randomness-controlled encryption oracle, hence vCCAD implies sCPAD.
 
-Encryption, challenge, and evaluation requests follow the same structure as the CPAD game.
+Encryption and challenge requests follow the CPAD game, while the adversary evaluates locally and submits ciphertexts directly for decryption.
 The scheme is vCCAD-secure if the adversary's advantage is negligible for all PPT adversaries.
 
 ## Attacks & Relevance
 
-Like vCCA, vCCAD prevents malleability-based attacks where an adversary homomorphically transforms the challenge ciphertext and submits the result for decryption.
+vCCAD rejects challenge-derived ciphertexts whose extracted left and right evaluations differ.
 Like CPAD, it also prevents noise-leakage attacks where the adversary exploits decryptions of legitimately derived ciphertexts to recover secret key material from approximate decryption errors.
 
 The separation results established by Brzuska et al. show that neither vCCA nor CPAD alone is sufficient in the approximate FHE setting.
 vCCA does not imply $\mathsf{CPAD}_2$ (the decryption noise leakage is invisible to the vCCA game), and $\mathsf{CPAD}$ does not imply vCCA (the CPAD game provides no decryption oracle for adversary-crafted ciphertexts).
-vCCAD subsumes both. Furthermore, unlike vCCA where the single-challenge and multi-challenge variants are equivalent, the multi-challenge variant of vCCAD is strictly stronger than its single-challenge counterpart ($\mathsf{vCCAD}^{SC} \prec \mathsf{vCCAD}$) in the general regime.
+vCCAD subsumes both.
+For vCCA the single-challenge and multi-challenge variants are equivalent (Proposition 12).
+For vCCAD, the multi-challenge variant implies the single-challenge one, and Brzuska et al. separate them for additive homomorphic schemes in the general regime (Proposition 14).
+Their witness for FHE schemes (Proposition 15) is not $\mathsf{vCCAD}^{SC}$-secure, since a single challenge request already breaks it, so whether $\mathsf{vCCAD}^{SC} \prec \mathsf{vCCAD}$ holds among FHE schemes is open.
 
 ## Achieving This Notion
 
 Brzuska et al. showed that several of the construction blueprints from Manulis and Nguyen can be adapted to achieve vCCAD security, provided the underlying FHE is CPAD-secure (or sCPAD-secure in the public-key case) rather than merely CPA-secure.
 The Encrypt-then-Sign blueprint (private key) achieves vCCAD from a CPAD-secure FHE, a SUF-CMA signature scheme, and a straightline-extractable SNARK.
-The lighter Encrypt-then-MAC variant can be upgraded in the same way in the private-key setting, with the same compactness and input-privacy tradeoff as in the original vCCA construction.
+Appendix C describes the lighter private-key Encrypt-then-MAC variant, with the same compactness and input-privacy tradeoff as in the original vCCA construction.
 The CCA2-Companion-Ciphertext blueprint (public key, designated verifier) achieves vCCAD from an sCPAD-secure FHE, a CCA2-secure companion scheme, and a straightline-extractable SNARK.
 
 For the public-key, public-verifier setting, the Naor-Yung-based blueprint from Manulis and Nguyen cannot be used when perfect correctness does not hold.
@@ -70,6 +77,6 @@ Brzuska et al. therefore proposed a new Encrypt-then-Prove blueprint that replac
 
 The vCCAD notion was introduced in [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812).
 For the underlying vCCA framework, see [Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202).
-The Strong CPAD notion required by the public-key constructions was introduced by [Bernard, Joye, Smart, and Walter (Eurocrypt 2025)](https://eprint.iacr.org/2024/1718).
+The Strong CPAD notion used in the public-key construction proofs was introduced by [Bernard, Joye, Smart, and Walter (Eurocrypt 2025)](https://eprint.iacr.org/2024/1718).
 For practical instantiation prospects, [Ganesh, Nitulescu, and Soria-Vazquez (Journal of Cryptology 2023)](https://eprint.iacr.org/2021/322) provide SNARKs for ring arithmetic that could serve as the proof component.
 The paper also discusses connections to the application-aware security paradigm of [Alexandru, Al Badawi, Micciancio, and Polyakov (CIC 2026)](https://eprint.iacr.org/2024/203), suggesting future work on relativized variants $\mathcal{F}_C$-vCCAD restricted to specific function classes.

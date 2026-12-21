@@ -2,14 +2,14 @@
 title: "Chosen Plaintext Attack with Decryption"
 acronym: "CPAD"
 description: "Passive security notion extending CPA with a constrained decryption oracle restricted to legitimate ciphertexts."
-tags: ["Constrained decryption oracle", "FHE-compatible", "Noise Probing"]
+tags: ["Constrained decryption oracle", "FHE-compatible", "Noise probing"]
 introduced_in:
   - title: "On the Security of Homomorphic Encryption on Approximate Numbers"
     authors: ["Baiyu Li", "Daniele Micciancio"]
     year: 2021
     link: "https://eprint.iacr.org/2020/1533"
 implies: ["CPA"]
-implied_by: ["sCPAD"]
+implied_by: ["sCPAD", "vCCAD", "SA"]
 ---
 
 ## Overview
@@ -22,59 +22,63 @@ The initial intuition is that CPAD should be equivalent to CPA: since the advers
 However, this reasoning implicitly relies on the correctness of the FHE scheme.
 For approximate schemes such as CKKS, decryption returns values that differ slightly from the exact plaintext, and these small differences leak information about the LWE noise embedded in ciphertexts.
 Li and Micciancio demonstrated that this leakage is sufficient to practically recover the secret key, showing that CPAD security is strictly stronger than CPA security for approximate FHE.
-While initially only targeting CKKS, CPAD attacks have been extended to all LWE/RLWE-based FHE schemes.
+CPAD attacks have been extended to BFV, BGV, TFHE, and related exact schemes when decryption failures are reachable.
+[Checri et al. (ePrint 2026/203)](https://eprint.iacr.org/2026/203) rule out CPAD security for the HELLHO class.
 
 ## Formal Definition
 
 The CPAD security game is a multi-challenge Left-or-Right game.
 Given a homomorphic encryption scheme $\mathcal{E}_H = (\mathsf{KeyGen}, \mathsf{Enc}, \mathsf{Dec}, \mathsf{Eval})$, the game is parameterized by a hidden bit $b \xleftarrow{\textdollar} \{0,1\}$ and maintains an initially empty state $S$ of message-message-ciphertext triplets:
 
-1. **Key generation.** Run $(ek, sk) \leftarrow \mathsf{KeyGen}(1^\lambda)$ and give $ek$ to $\mathcal{A}$.
+1. **Key generation.** Run $\mathsf{KeyGen}(1^\lambda)$ and give $\mathcal{A}$ the public evaluation material and, in the public-key setting, the public encryption key.
 2. **Encryption request.** On query $(\texttt{plaintext}, m)$, compute $c \leftarrow \mathsf{Enc}(m)$, return $c$ to $\mathcal{A}$, and set $S := [S; (m, m, c)]$.
 3. **Challenge request.** On query $(\texttt{test}, m_0, m_1)$ with $m_0 \neq m_1$, compute $c \leftarrow \mathsf{Enc}(m_b)$, return $c$ to $\mathcal{A}$, and set $S := [S; (m_0, m_1, c)]$.
-4. **Evaluation request.** On query $(\texttt{eval}, f, l_1, \ldots, l_K)$ with indices into $S$, compute $m'_0 = f(S[l_1].m_0, \ldots, S[l_K].m_0)$, $m'_1 = f(S[l_1].m_1, \ldots, S[l_K].m_1)$, and $c' \leftarrow \mathsf{Eval}(f, S[l_1].c, \ldots, S[l_K].c)$. Return $c'$ to $\mathcal{A}$ and set $S := [S; (m'_0, m'_1, c')]$.
+4. **Evaluation request.** On query $(\texttt{eval}, f, l_1, \ldots, l_K)$ with $f$ a supported circuit and indices into $S$, compute $m'_0 = f(S[l_1].m_0, \ldots, S[l_K].m_0)$, $m'_1 = f(S[l_1].m_1, \ldots, S[l_K].m_1)$, and $c' \leftarrow \mathsf{Eval}(f, S[l_1].c, \ldots, S[l_K].c)$. Return $c'$ to $\mathcal{A}$ and set $S := [S; (m'_0, m'_1, c')]$.
 5. **Decryption request.** On query $(\texttt{ciphertext}, l)$ with $l$ an index into $S$: if $S[l].m_0 \neq S[l].m_1$, return $\bot$. Otherwise return $\mathsf{Dec}(S[l].c)$.
 6. **Guessing stage.** $\mathcal{A}$ outputs a guess $b'$. It wins if $b' = b$.
 
 The scheme is CPAD-secure if the advantage $\mathsf{Adv}^{\mathsf{CPAD}}_{\Pi, \mathcal{A}}(\lambda) = |\Pr[b' = b] - 1/2|$ is negligible for all PPT adversaries.
 
 The key subtlety is that the decryption oracle returns $\mathsf{Dec}(S[l].c)$ rather than $S[l].m_0$.
-For correct FHE these coincide, making the oracle useless and CPAD equivalent to CPA.
+For exact FHE with negligible correctness error across all evaluations admitted by the game, these coincide except with negligible probability, making CPAD equivalent to CPA.
 For approximate FHE, $\mathsf{Dec}(S[l].c)$ can differ from the exact target value with non-negligible probability, so the oracle may leak information the adversary cannot compute on its own.
 
 ## Attacks & Relevance
 
 The original attack by Li and Micciancio targeted CKKS: by obtaining decryptions of legitimately computed ciphertexts, an adversary can reconstruct the secret key from the noise patterns.
 
-More recently, [Checri, Sirdey, Boudguiga, and Bultel (CRYPTO 2024)](https://eprint.iacr.org/2024/116) as well as [Cheon, Choe, Passelègue, Stehlé, and Suvanto (CCS 2024)](https://eprint.iacr.org/2024/127) demonstrated that schemes previously believed immune to CPAD attacks - including the "exact" schemes BFV, BGV, and TFHE - are also CPAD-insecure as soon as decryption errors can occur with non-negligible probability.
+More recently, [Checri et al. (CRYPTO 2024)](https://eprint.iacr.org/2024/116) and [Cheon et al. (CCS 2024)](https://eprint.iacr.org/2024/127) demonstrated CPAD attacks on exact schemes including BFV, BGV, and TFHE when decryption failures are reachable.
 This considerably broadened the scope of CPAD as a relevant security notion beyond the approximate FHE setting.
 
-CPAD security is relevant in any FHE deployment where the adversary can observe decrypted results of homomorphic computations it influences.
-This covers many practical scenarios: a client outsourcing computation to a server sees the decrypted output, and if it can choose or influence the inputs and the function being evaluated, it is effectively a CPAD adversary.
+CPAD security is relevant in any FHE deployment where the adversary can influence homomorphic computations and later observe their decrypted results, for instance when a client publishes or acts on the decrypted output of a server-side computation.
 
 ## Achieving This Notion
 
-For CKKS, [Li, Micciancio, Schultz, and Sorrell (CRYPTO 2022)](https://eprint.iacr.org/2022/816) proposed achieving CPAD security by applying noise flooding during decryption - adding sufficiently large random noise to the decrypted value to mask the LWE error.
-This transforms decryption into a probabilistic algorithm and ensures the decryption oracle output does not leak exploitable information about the noise.
-For exact schemes where decryption errors occur, parameter choices must be carefully made so that the error probability is negligible, effectively restoring the correctness assumption that makes CPAD collapse to CPA.
+For CKKS, [Li, Micciancio, Schultz, and Sorrell (CRYPTO 2022)](https://eprint.iacr.org/2022/816) obtain query-bounded IND-CPAD by calibrating decryption noise to a valid static error bound and a fixed decryption query budget, while the dynamic error estimation heuristic fails to give unrestricted CPAD for the studied HELLHO schemes [Checri et al. (ePrint 2026/203)](https://eprint.iacr.org/2026/203).
+For exact schemes where decryption errors occur, parameter choices must be carefully made so that the error probability is negligible across all admitted evaluations, effectively restoring the correctness assumption that makes CPAD collapse to CPA.
 
 ## Further Reading
 
 The CPAD notion was introduced by [Li and Micciancio (Eurocrypt 2021)](https://eprint.iacr.org/2020/1533).
-The paper also left open the question of whether single-challenge and multi-challenge CPAD are equivalent. [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) settled this by proving that multi-challenge CPAD is strictly stronger than single-challenge CPAD in the general (approximate) regime, i.e., $\mathsf{CPAD}^{SC} \prec \mathsf{CPAD}$.
-They further identified intermediate variants forming the following strict hierarchy in the general (approximate FHE) regime:
+The paper also left open the question of whether single-challenge and multi-challenge CPAD are equivalent.
+Multi-challenge CPAD implies single-challenge CPAD.
+[Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) prove the converse fails for additive homomorphic schemes in the general regime (Proposition 10).
+Their witness for FHE schemes (Proposition 11) is not $\mathsf{CPAD}^{SC}$-secure, since a single challenge request already breaks it, so whether $\mathsf{CPAD}^{SC} \prec \mathsf{CPAD}$ holds among FHE schemes is open.
+The same holds for their separation of $(q;\ell)$-CPAD from $(q;\ell+1)$-CPAD (Proposition 19), whose witness is broken with one challenge request, and which therefore remains open for $\ell \geq 2$ (Proposition 10 covers $\ell = 1$ for additive schemes).
+The variants form the following hierarchy in the general regime:
 
-$$\mathsf{CPAD}_1 \prec \mathsf{CPAD}_{1.5} \prec \mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC} \prec \mathsf{CPAD}$$
+$$\mathsf{CPAD}_1 \prec \mathsf{CPAD}_{1.5} \prec \mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC} \preceq \mathsf{CPAD}$$
 
 where:
 - **$\mathsf{CPAD}_1$** restricts the decryption oracle to close after the challenge (analogous to CCA1 vs CCA2).
-- **$\mathsf{CPAD}_{1.5}$** augments $\mathsf{CPAD}_1$ with a *verification oracle* after the challenge, which reveals whether a ciphertext is valid (decrypts to non-$\bot$) without revealing the plaintext - analogous to the classical CCA1.5 (CCVA) notion of [Das, Dutta, and Adhikari (ProvSec 2013)].
+- **$\mathsf{CPAD}_{1.5}$** augments $\mathsf{CPAD}_1$ with a post-challenge *verification oracle* that takes a state index, returns True if its tracked outputs differ, and checks decryption validity otherwise.
 - **$\mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC}$** is the single-challenge variant (one challenge request with $m_0 \neq m_1$).
 - **$\mathsf{CPAD}$** is the full multi-challenge (Left-or-Right) variant.
 
-All separations are strict [BCF+25, Propositions 4.1, 4.3–4.7]. A more permissive verification variant $\mathsf{CPAD}^+_{1.5}$ (which only refuses the challenge ciphertext itself, not all challenge-related ciphertexts) is also strictly stronger than $\mathsf{CPAD}_{1.5}$.
+The separations up to $\mathsf{CPAD}^{SC}$ are strict (Propositions 4.1, 4.5 and 4.6 of [Renard's PhD thesis](https://theses.hal.science/tel-05421880v1/file/157007_RENARD_2025_archivage.pdf)).
+The last step is strict for additive schemes (Proposition 4.3) and open for FHE schemes. The more permissive $\mathsf{CPAD}^+_{1.5}$ returns True at the challenge index and checks validity at every other index. Proposition 4.7 discusses strictness for linear-only HE with a prime-power plaintext modulus.
 
-In the correct regime, all variants collapse: $\mathsf{CPAD}_1 \equiv \mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC} \equiv \mathsf{CPAD}$ (all equivalent to CPA).
+With negligible correctness error across all admitted evaluations, the listed variants collapse: $\mathsf{CPAD}_1 \equiv \mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC} \equiv \mathsf{CPAD}$ (all equivalent to CPA).
 
 [Alexandru, Al Badawi, Micciancio, and Polyakov (CIC 2026)](https://eprint.iacr.org/2024/203) introduced application-aware security, a weaker variant of CPAD relativized to a function class and noise estimation strategy.
 [Bernard, Joye, Smart, and Walter (Eurocrypt 2025)](https://eprint.iacr.org/2024/1718) introduced Strong CPAD (sCPAD) where the adversary additionally controls the encryption randomness, and showed it is strictly stronger than standard CPAD.

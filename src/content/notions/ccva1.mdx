@@ -1,13 +1,13 @@
 ---
 title: "Chosen Ciphertext Verification Attack 1"
 acronym: "CCVA1"
-description: "CPA extended with a pre-challenge ciphertext verification oracle; equivalent to CPA for full-domain schemes, strictly stronger when invalid ciphertexts exist."
+description: "CPA extended with a pre-challenge ciphertext verification oracle, strictly stronger in general and equivalent to CPA when validity is public."
 tags: ["Pre-challenge verification oracle", "FHE-compatible"]
 introduced_in:
-  - title: "Relaxing IND-CCA: Indistinguishability against Chosen Ciphertext Verification Attack"
-    authors: ["Sumit Kumar Pandey", "Santanu Sarkar", "Mahabir Prasad Jhanwar"]
-    year: 2012
-    link: "https://link.springer.com/chapter/10.1007/978-3-642-34416-9_5"
+  - title: "Indistinguishability against Chosen Ciphertext Verification Attack Revisited: The Complete Picture"
+    authors: ["Angsuman Das", "Sabyasachi Dutta", "Avishek Adhikari"]
+    year: 2013
+    link: "https://link.springer.com/chapter/10.1007/978-3-642-41227-1_6"
 implies: ["CPA"]
 implied_by: ["CCA1", "CCVA2"]
 ---
@@ -22,7 +22,7 @@ CCVA1 is a natural weakening of CCA1: where the CCA1 adversary has a full decryp
 
 ## Formal Definition
 
-The IND-CCVA1 game is defined for a public-key encryption scheme $\Pi = (\mathsf{KeyGen}, \mathsf{Enc}, \mathsf{Dec})$ in which $\mathsf{Dec}$ returns $\bot$ on any ciphertext outside $\mathsf{Enc}_{pk}(\mathcal{M})$:
+The IND-CCVA1 game is defined for a public-key encryption scheme $\Pi = (\mathsf{KeyGen}, \mathsf{Enc}, \mathsf{Dec})$ where a ciphertext is valid if $\mathsf{Dec}$ does not return $\bot$ on it (for homomorphic schemes this includes evaluated ciphertexts):
 
 1. **Setup.** The challenger generates $(pk, sk) \leftarrow \mathsf{KeyGen}(1^\lambda)$ and gives $pk$ to $\mathcal{A}$.
 2. **Phase 1 (pre-challenge):** $\mathcal{A}$ has access to a *ciphertext verification oracle* $\mathcal{O}_V(\cdot)$ defined by
@@ -49,13 +49,13 @@ The formulation is only meaningful when $\mathsf{Enc}_{pk}(\mathcal{M}) \subsetn
 
 CCVA1 captures adversaries who, prior to seeing the challenge, can probe a system that distinguishes malformed from well-formed ciphertexts - typically via distinct error codes, timing differences, or protocol-level accept/reject signals - but who lose that access once the target is issued. It is the weakest formal notion that still rules out "reaction" and "judge-oracle" attacks of the Bleichenbacher or Hall-Goldberg-Schneier flavour in a lunchtime-style model.
 
-In the broader CCA/CCVA hierarchy, CCVA1 plays the role of a lower anchor: it is strictly stronger than CPA (when invalid ciphertexts exist), strictly weaker than both CCA1 and CCVA2, and is implied by every stronger notion in the taxonomy (CCA1, CCA1.5, CCA2, vCCA, vCCAD). Its main theoretical interest is as the target of the separation $\mathsf{IND\text{-}CPA} \not\Rightarrow \mathsf{IND\text{-}CCVA1}$, which closes a question that had remained open since Krohn's original treatment for the class of schemes in which $\mathsf{Dec}$ returns $\bot$ on every invalid ciphertext.
+In the broader CCA/CCVA hierarchy, CCVA1 plays the role of a lower anchor: it is strictly stronger than CPA in general, strictly weaker than both CCA1 and CCVA2, and is implied by every stronger notion in the taxonomy (CCA1, CCA1.5, CCA2, vCCA, vCCAD). Its main theoretical interest is as the target of the separation $\mathsf{IND\text{-}CPA} \not\Rightarrow \mathsf{IND\text{-}CCVA1}$, which closes a question that had remained open since Krohn's original treatment for the class of schemes in which $\mathsf{Dec}$ returns $\bot$ on every invalid ciphertext.
 
 ## Achieving This Notion
 
 CCVA1 security follows immediately from any IND-CCA1-secure scheme: the decryption oracle can always simulate the verification oracle by checking whether its output equals $\bot$. It is also implied by any IND-CCVA2-secure scheme (by restricting $\mathcal{A}$ to pre-challenge queries), and hence by every notion stronger than CCVA2 in the hierarchy.
 
-For full-domain schemes such as plain ElGamal or Paillier, CCVA1 coincides with CPA and is achieved for free. For FHE schemes, where $\mathsf{Enc}_{pk}(\mathcal{M})$ is typically a strict subset of $\mathcal{C}$, CCVA1 is a genuinely stronger requirement than CPA, although it remains compatible with homomorphic evaluation: since the CCVA1 adversary has no access to any oracle after the challenge is issued, it cannot use homomorphic evaluation of $c^*$ to mount the noise-based distinguishing attacks that break CCVA2 or CCA2 in the FHE setting.
+For full-domain schemes such as plain ElGamal or Paillier, CCVA1 coincides with CPA and is achieved for free. For FHE schemes with non-public validity, CCVA1 can be stronger than CPA and remains compatible with homomorphic evaluation: since the CCVA1 adversary has no access to any oracle after the challenge is issued, it cannot use homomorphic evaluation of $c^*$ to mount a post-challenge validity attack.
 
 ## Further Reading
 

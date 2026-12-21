@@ -21,16 +21,16 @@ CPA was originally called "polynomial security" by Goldwasser and Micali. It has
 The motivation is straightforward: since a public-key adversary can always encrypt messages of their choice, the scheme must remain secure even under this capability.
 In the context of FHE, CPA security is the default assumption for most constructions, as homomorphic evaluation does not inherently require stronger guarantees.
 
-A classical result from [Bellare, Desai, Jokipii, and Rogaway (FOCS 1997)](https://web.cs.ucdavis.edu/~rogaway/papers/sym-enc.pdf) establishes that the single-challenge (Find-Then-Guess) and multiple-challenge (Left-or-Right) variants of IND-CPA are equivalent.
+A classical result from [Bellare, Desai, Jokipii, and Rogaway (FOCS 1997)](https://web.cs.ucdavis.edu/~rogaway/papers/sym-enc.pdf) establishes for symmetric encryption that the single-challenge (Find-Then-Guess) and multiple-challenge (Left-or-Right) variants of IND-CPA are equivalent.
 
 ## Formal Definition
 
 The IND-CPA security game proceeds as follows:
 
-1. The challenger generates a key pair $(pk, sk) \leftarrow \mathsf{KeyGen}(1^\lambda)$ and gives $pk$ to the adversary $\mathcal{A}$.
-2. $\mathcal{A}$ may encrypt any message of its choice using $pk$. In the public-key setting, the adversary implicitly has access to an encryption oracle since it holds $pk$. In the private-key setting, an explicit encryption oracle is provided.
+1. The challenger generates a key pair $(pk, sk) \leftarrow \mathsf{KeyGen}(1^\lambda)$ in the public-key setting and gives $pk$ to $\mathcal{A}$. In the private-key setting it generates and keeps a secret key $sk$.
+2. $\mathcal{A}$ can encrypt under $pk$ in the public-key setting. In the private-key setting, it has an encryption oracle before and after the challenge.
 3. $\mathcal{A}$ outputs two equal-length messages $(m_0, m_1)$.
-4. The challenger samples a bit $b \xleftarrow{\textdollar} \{0,1\}$, computes $c^* \leftarrow \mathsf{Enc}(pk, m_b)$, and sends $c^*$ to $\mathcal{A}$.
+4. The challenger samples a bit $b \xleftarrow{\textdollar} \{0,1\}$, encrypts $m_b$ with the scheme's encryption key to obtain $c^*$, and sends $c^*$ to $\mathcal{A}$.
 5. $\mathcal{A}$ outputs a guess $b'$.
 
 The advantage is defined as:
@@ -43,8 +43,8 @@ The scheme is IND-CPA secure if this advantage is negligible for all PPT adversa
 
 ## Attacks & Relevance
 
-CPA security prevents any passive eavesdropper from extracting information about the plaintext from the ciphertext.
-It rules out deterministic encryption and any scheme where the ciphertext leaks partial information about the message.
+CPA security prevents a passive eavesdropper from learning anything about the plaintext beyond its length.
+It rules out stateless deterministic encryption on a nontrivial message space.
 
 Most lattice-based FHE schemes (BGV, BFV, CKKS, TFHE) are proven secure under IND-CPA, relying on the hardness of (Ring-)LWE or related problems.
 
@@ -54,10 +54,10 @@ Since homomorphic evaluation inherently modifies ciphertexts, CPA security says 
 ## Achieving This Notion
 
 CPA security is achieved by essentially all modern public-key encryption schemes.
-For FHE specifically, the standard constructions based on LWE or RLWE assumptions all satisfy IND-CPA.
+For FHE specifically, the standard constructions based on LWE or RLWE assumptions target IND-CPA under the assumptions and parameters of their proofs, including circular security where needed.
 
 ## Further Reading
 
-The equivalence between semantic security and indistinguishability was established by [Goldwasser and Micali (1984)](https://people.csail.mit.edu/silvio/Selected%20Scientific%20Papers/Encryption/Probabilistic_Encryption.pdf).
+[Goldwasser and Micali (1984)](https://people.csail.mit.edu/silvio/Selected%20Scientific%20Papers/Encryption/Probabilistic_Encryption.pdf) proved that indistinguishability implies semantic security. Watanabe, Shikata, and Imai (PKC 2003) give the equivalence explicitly.
 For a textbook treatment of CPA and its place in the hierarchy of security notions, see Katz and Lindell, *Introduction to Modern Cryptography*.
 In the FHE setting, [Gentry (2009)](https://crypto.stanford.edu/craig/craig-thesis.pdf) established CPA as the baseline security target, a convention that has persisted throughout subsequent generations of FHE schemes.

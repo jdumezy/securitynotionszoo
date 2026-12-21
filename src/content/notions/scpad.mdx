@@ -2,7 +2,7 @@
 title: "Strong Chosen Plaintext Attack with Decryption"
 acronym: "sCPAD"
 description: "Passive security notion strengthening CPAD by granting the adversary control over encryption randomness for non-challenge ciphertexts."
-tags: ["Constrained decryption oracle", "FHE-compatible", "Noise Probing"]
+tags: ["Constrained decryption oracle", "FHE-compatible", "Noise probing"]
 introduced_in:
   - title: "Drifting Towards Better Error Probabilities in Fully Homomorphic Encryption Schemes"
     authors: ["Olivier Bernard", "Marc Joye", "Nigel P. Smart", "Michael Walter"]
@@ -28,7 +28,7 @@ The sCPAD security game extends the CPAD game by adding a second encryption orac
 Given a public-key FHE scheme $\mathcal{E}_H = (\mathsf{KeyGen}, \mathsf{Enc}, \mathsf{Dec}, \mathsf{Eval})$ with message space $\mathcal{M}$ and encryption randomness space $\mathcal{R}$, the game is parameterized by a hidden bit $b \xleftarrow{\textdollar} \{0,1\}$ and maintains an initially empty state $S$:
 
 1. **Key generation.** Run $(pk, ek, sk) \leftarrow \mathsf{KeyGen}(1^\lambda)$ and give $(pk, ek)$ to $\mathcal{A}$.
-2. **Challenge encryption request.** On query $(\texttt{test}, m_0, m_1)$ with $m_0 \neq m_1$, compute $c \leftarrow \mathsf{Enc}_{pk}(m_b)$, return $c$ to $\mathcal{A}$, and set $S := [S; (m_0, m_1, c)]$.
+2. **Encryption request.** On query $(\texttt{test}, m_0, m_1)$ with any pair $(m_0, m_1) \in \mathcal{M}^2$, compute $c \leftarrow \mathsf{Enc}_{pk}(m_b)$, return $c$ to $\mathcal{A}$, and append $(m_0, m_1, c)$ to $S$.
 3. **Randomness-controlled encryption request.** On query $(\textsf{Enc}', m, r)$ with $m \in \mathcal{M}$ and $r \in \mathcal{R}$, compute $c \leftarrow \mathsf{Enc}_{pk}(m; r)$, return $c$ to $\mathcal{A}$, and set $S := [S; (m, m, c)]$.
 4. **Evaluation request.** On query $(\texttt{eval}, f, l_1, \ldots, l_K)$ with indices into $S$, compute $m'_0 = f(S[l_1].m_0, \ldots, S[l_K].m_0)$, $m'_1 = f(S[l_1].m_1, \ldots, S[l_K].m_1)$, and $c' \leftarrow \mathsf{Eval}_{ek}(f, S[l_1].c, \ldots, S[l_K].c)$. Return $c'$ to $\mathcal{A}$ and set $S := [S; (m'_0, m'_1, c')]$.
 5. **Decryption request.** On query $(\texttt{ciphertext}, l)$ with $l$ an index into $S$: if $S[l].m_0 \neq S[l].m_1$, return $\bot$. Otherwise return $\mathsf{Dec}_{sk}(S[l].c)$.
@@ -56,20 +56,20 @@ However, an sCPAD adversary can deliberately set $r' = 0^\lambda$, causing the o
 Bernard et al. introduced a new correctness definition called **ACER correctness** (statistical correctness under Adversarially Chosen Encryption Randomness) tailored to the sCPAD setting.
 A scheme is ACER correct if fresh ciphertexts decrypt perfectly for all choices of randomness, and the failure probability after homomorphic evaluation is negligible even when input ciphertexts were produced with adversarially chosen randomness.
 
-The central result is that IND-CPA security combined with ACER correctness implies sCPAD security.
+The central result is that, for public-key FHE, IND-CPA security combined with ACER correctness implies sCPAD security.
 In contrast, IND-CPA security combined with ordinary statistical correctness suffices for CPAD but does not imply sCPAD.
 
 Achieving ACER correctness is non-trivial.
 A naive approach of hashing the input randomness through a random oracle to force uniform encryption randomness does not work, because an adversary can use rejection sampling to bias the noise (e.g., selecting ciphertexts whose noise terms all share the same sign, amplifying the failure probability after addition).
 
-The paper gives a sufficient condition: if a statistically correct scheme has **re-randomizable ciphertexts** and fresh ciphertexts are perfectly correct, then re-randomizing each input ciphertext before evaluation yields ACER correctness.
-Concretely, the evaluation algorithm is modified to $\mathsf{Eval}'_{ek}(g, c_1, \ldots, c_\ell) = \mathsf{Eval}_{ek}(g, \mathsf{re\text{-}rand}(c_1), \ldots, \mathsf{re\text{-}rand}(c_\ell))$, where $\mathsf{re\text{-}rand}$ produces a distribution statistically close to a fresh encryption.
+The paper gives a sufficient condition: if a statistically correct public-key scheme has **re-randomizable fresh ciphertexts** that decrypt perfectly for every choice of encryption coins, then re-randomizing each fresh input before evaluation yields ACER correctness.
+Concretely, the evaluation algorithm is modified to $\mathsf{Eval}'_{ek}(g, c_1, \ldots, c_\ell) = \mathsf{Eval}_{ek}(g, \mathsf{re\text{-}rand}(c_1), \ldots, \mathsf{re\text{-}rand}(c_\ell))$, where $\mathsf{re\text{-}rand}$ maps every chosen-coin fresh ciphertext to a distribution statistically close to fresh encryption.
 Combining this with an IND-CPA-secure scheme immediately yields sCPAD security.
 
-For **TFHE** specifically, re-randomization can be performed by adding an encryption of zero (using the public key), and the paper shows that their new modulus-switching techniques - the probabilistic and exact drift defenses - enable TFHE parameter sets originally designed for IND-CPA security to achieve sCPAD security with negligible overhead.
+For **TFHE** specifically, re-randomization can be performed by adding an encryption of zero (using the public key), and the paper analyzes sCPAD under perfect fresh correctness and negligible worst-case evaluation error, reporting small overhead for the probabilistic drift defense on selected parameter sets.
 
 ## Further Reading
 
 The sCPAD notion was introduced by [Bernard, Joye, Smart, and Walter (Eurocrypt 2025)](https://eprint.iacr.org/2024/1718).
 The idea of supplying randomness to the encryption oracle appeared earlier in a proof technique by [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812), but the notion was not formally defined and its relationship to CPAD was not clarified.
-For the broader landscape of CPAD variants, [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) established a hierarchy of single-challenge and multiple-challenge CPAD notions, and [Alexandru, Al Badawi, Micciancio, and Polyakov (CIC 2026)](https://eprint.iacr.org/2024/203) introduced application-aware security as a weaker alternative relativized to specific function classes.
+For the broader landscape of CPAD variants, [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) compared single-challenge and multiple-challenge CPAD notions, which are equivalent in the correct regime and separated for additive homomorphic schemes in the general regime, and [Alexandru, Al Badawi, Micciancio, and Polyakov (CIC 2026)](https://eprint.iacr.org/2024/203) introduced application-aware security as a weaker alternative relativized to specific function classes.

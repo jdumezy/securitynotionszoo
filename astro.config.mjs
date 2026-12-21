@@ -13,6 +13,7 @@ import { gitLastMod } from './src/lib/git-dates.mjs';
 import rehypeHeadingIds from './src/lib/rehype-heading-ids.mjs';
 import rehypeCrosslink from './src/lib/rehype-crosslink.mjs';
 import { glossary } from './src/lib/glossary.mjs';
+import { checkGraph } from './src/lib/check-graph.mjs';
 
 // Load the acronym → slug map once at config time by parsing each notion
 // frontmatter. Keeps the crosslink plugin in sync with the collection
@@ -78,6 +79,20 @@ export default defineConfig({
   },
 
   integrations: [
+    {
+      // Fail the build when the notion graph or a quiz reference is inconsistent.
+      name: 'check-graph',
+      hooks: {
+        'astro:build:start': ({ logger }) => {
+          const errors = checkGraph();
+          if (errors.length > 0) {
+            for (const e of errors) logger.error(e);
+            throw new Error(`${errors.length} notion graph error(s), see above.`);
+          }
+          logger.info('Notion graph is consistent.');
+        },
+      },
+    },
     mdx(),
     sitemap({
       filter: (page) => !page.includes('/notions/all'),

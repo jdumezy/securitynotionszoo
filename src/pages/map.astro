@@ -70,8 +70,8 @@ const mapNotions = [...usedAcronyms].map((a) => {
 // ---------- Rank within the filtered subset ----------
 // We compute ranks using ONLY the notions actually on the map. This keeps
 // the hierarchy compact (no 8-tall chains from nodes outside the subset)
-// while still respecting implication order: if a implies b and both are on
-// the map, a ends up higher than b.
+// with implication order governing the fallback layout and list ordering.
+// Saved coordinates take precedence in the construction map.
 //
 // The full implication closure is used so that transitive relationships
 // between filtered notions are preserved even when intermediate notions

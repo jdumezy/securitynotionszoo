@@ -2,7 +2,7 @@
 name: "Noise flooding"
 from: ["CPA"]
 to: "CPAD"
-assumption: "Approximate FHE with floodable noise budget"
+assumption: "IND-CPA CKKS + static error bound + bounded decryption queries"
 category: "fhe"
 paper:
   title: "Securing approximate homomorphic encryption using differential privacy"
@@ -12,6 +12,6 @@ paper:
 tags: ["ckks", "approximate-fhe"]
 ---
 
-Noise flooding makes an IND-CPA-secure approximate FHE scheme (like CKKS) additionally IND-CPAD-secure by **adding fresh Gaussian noise to the decrypted value** at decryption time. The flooding noise is chosen large enough to statistically mask the LWE error that would otherwise leak through the decrypted output and betray the secret key.
+For IND-CPA CKKS, **adding Gaussian noise at decryption** masks the LWE error in the returned plaintext. It achieves query-bounded IND-CPAD when calibrated to a valid static error bound and a fixed decryption query budget, while the dynamic error estimation heuristic fails to give unrestricted CPAD for the studied HELLHO schemes [Checri et al. (ePrint 2026/203)](https://eprint.iacr.org/2026/203).
 
-This turns decryption into a probabilistic algorithm whose distribution is (almost) independent of the exact LWE error, closing the CPAD leak demonstrated by Li and Micciancio (2021). The approach costs some precision in the returned plaintext but is the first provable countermeasure for approximate FHE in the CPAD setting.
+The approach costs some precision in the returned plaintext.

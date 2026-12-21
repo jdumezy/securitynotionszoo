@@ -20,20 +20,22 @@ const processor = unified()
 
 const md = (input: string) => String(processor.processSync(input));
 
-// Transitive closure of the `implies` relation on the notion graph
-const byAcronym = Object.fromEntries(notions.map((n) => [n.data.acronym, n]));
+// Transitive closure using unconditional edges only.
+const unconditionalEdges = new Map(notions.map(({ data }) => [
+  data.acronym,
+  data.implies.filter((target) => !Object.hasOwn(data.conditions, target)),
+]));
 const closure: Record<string, string[]> = {};
-for (const n of notions) {
+for (const [source, targets] of unconditionalEdges) {
   const seen = new Set<string>();
-  const stack = [...n.data.implies];
+  const stack = [...targets];
   while (stack.length) {
     const a = stack.pop()!;
     if (seen.has(a)) continue;
     seen.add(a);
-    const child = byAcronym[a];
-    if (child) stack.push(...child.data.implies);
+    stack.push(...(unconditionalEdges.get(a) ?? []));
   }
-  closure[n.data.acronym] = Array.from(seen);
+  closure[source] = Array.from(seen);
 }
 
 const customQuestions = quizItems.map((item) => ({
@@ -404,7 +406,7 @@ const quizJson = JSON.stringify(quizData).replace(/</g, "\\u003c");
         };
       };
 
-      const genStronger = (): Question | null => {
+      const genImplicationDirection = (): Question | null => {
         const pairs: [string, string][] = [];
         for (const a of notions) {
           for (const b of closure[a.acronym] || []) {
@@ -414,15 +416,15 @@ const quizJson = JSON.stringify(quizData).replace(/</g, "\\u003c");
           }
         }
         if (pairs.length === 0) return null;
-        const [stronger, weaker] = pick(pairs);
-        const choices = shuffle([stronger, weaker]);
+        const [source, target] = pick(pairs);
+        const choices = shuffle([source, target]);
         return {
           kind: "autogen",
-          promptHTML: `<p>Which notion is typically <strong>stronger</strong>?</p>`,
+          promptHTML: `<p>Which of these notions <strong>implies</strong> the other unconditionally in the taxonomy?</p>`,
           choicesHTML: choices.map((c) => `<p>${esc(c)}</p>`),
-          correct: choices.indexOf(stronger),
-          explanationHTML: `<p><strong>${esc(stronger)}</strong> implies <strong>${esc(weaker)}</strong> (directly or transitively), so ${esc(stronger)} is the stronger notion.</p>`,
-          relatedNotion: byAcronym[stronger]?.slug ?? null,
+          correct: choices.indexOf(source),
+          explanationHTML: `<p>The taxonomy records an unconditional implication from <strong>${esc(source)}</strong> to <strong>${esc(target)}</strong>, directly or transitively.</p>`,
+          relatedNotion: byAcronym[source]?.slug ?? null,
         };
       };
 
@@ -435,12 +437,12 @@ const quizJson = JSON.stringify(quizData).replace(/</g, "\\u003c");
         const choices = ["Yes", "No"];
         return {
           kind: "autogen",
-          promptHTML: `<p>Does <strong>${esc(a.acronym)}</strong> imply <strong>${esc(b.acronym)}</strong>?</p>`,
+          promptHTML: `<p>Does the taxonomy record an unconditional implication from <strong>${esc(a.acronym)}</strong> to <strong>${esc(b.acronym)}</strong>, directly or transitively?</p>`,
           choicesHTML: choices.map((c) => `<p>${c}</p>`),
           correct: implies ? 0 : 1,
           explanationHTML: implies
-            ? `<p>Yes. ${esc(a.acronym)} implies ${esc(b.acronym)} (directly or transitively). Every scheme secure under ${esc(a.acronym)} is also secure under ${esc(b.acronym)}.</p>`
-            : `<p>No. ${esc(a.acronym)} does not imply ${esc(b.acronym)} in the taxonomy.</p>`,
+            ? `<p>Yes. The taxonomy records an unconditional implication from ${esc(a.acronym)} to ${esc(b.acronym)}, directly or transitively. Every scheme secure under ${esc(a.acronym)} is also secure under ${esc(b.acronym)}.</p>`
+            : `<p>No. The taxonomy records no unconditional implication from ${esc(a.acronym)} to ${esc(b.acronym)}.</p>`,
           relatedNotion: a.slug,
         };
       };
@@ -452,7 +454,11 @@ const quizJson = JSON.stringify(quizData).replace(/</g, "\\u003c");
         if (tagged.length === 0) return null;
         const n = pick(tagged);
         const correctTag = pick(n.tags);
-        const distractorPool = allTags.filter((t) => !n.tags.includes(t));
+        // FHE-compatibility tags are only safe distractors for notions with a plain compatible or incompatible tag.
+        const plainCompat = n.tags.includes("FHE-compatible") || n.tags.includes("FHE-incompatible");
+        const distractorPool = allTags.filter(
+          (t) => !n.tags.includes(t) && (plainCompat || !t.startsWith("FHE-")),
+        );
         if (distractorPool.length < 1) return null;
         const distractors = sample(distractorPool, Math.min(3, distractorPool.length));
         const choices = shuffle([correctTag, ...distractors]);
@@ -490,10 +496,10 @@ const quizJson = JSON.stringify(quizData).replace(/</g, "\\u003c");
           : "";
         return {
           kind: "autogen",
-          promptHTML: `<p>In what year was <strong>${esc(n.acronym)}</strong> introduced?</p>`,
+          promptHTML: `<p>In what year was the paper listed for <strong>${esc(n.acronym)}</strong> published?</p>`,
           choicesHTML: choices.map((c) => `<p>${c}</p>`),
           correct: choices.indexOf(String(year)),
-          explanationHTML: `<p>${esc(n.acronym)} was introduced in ${year}${esc(authors)}.</p>`,
+          explanationHTML: `<p>The paper listed for ${esc(n.acronym)} was published in ${year}${esc(authors)}.</p>`,
           relatedNotion: n.slug,
         };
       };
@@ -501,7 +507,7 @@ const quizJson = JSON.stringify(quizData).replace(/</g, "\\u003c");
       const autogenGenerators: Array<() => Question | null> = [
         genAcronymToTitle,
         genTitleToAcronym,
-        genStronger,
+        genImplicationDirection,
         genImpliesYesNo,
         genTagClassification,
         genPaperYear,
