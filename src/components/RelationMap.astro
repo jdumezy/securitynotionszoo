@@ -7,24 +7,46 @@ interface Props {
 
 const { notions } = Astro.props;
 
+// FHE compatibility, read from the notion tags, colors the node border.
+const compatibility = (tags: string[]) =>
+  tags.includes('FHE-compatible') ? 'compat' : tags.includes('FHE-incompatible') ? 'incompat' : 'partial';
+
 let mermaidGraph = 'graph TD;\n';
+const conditionalEdges: number[] = [];
+let edgeIndex = 0;
 
 notions.forEach(notion => {
   const acronym = notion.data.acronym;
-  mermaidGraph += `  ${acronym}["${acronym}"]\n`;
+  mermaidGraph += `  ${acronym}["${acronym}"]:::${compatibility(notion.data.tags)}\n`;
   mermaidGraph += `  click ${acronym} "/notions/${notion.slug}/" "Go to ${acronym}"\n`;
 
   // A --> B means A implies B. Strictness requires a separate result.
   notion.data.implies.forEach(target => {
     const condition = notion.data.conditions[target];
     const arrow = condition === undefined ? '-->' : `-.->|${condition.replace(/[|"]/g, ' ')}|`;
+    if (condition !== undefined) conditionalEdges.push(edgeIndex);
     mermaidGraph += `  ${acronym} ${arrow} ${target}\n`;
+    edgeIndex += 1;
   });
 });
 ---
 
-<div class="mermaid-container w-full overflow-x-auto flex justify-center py-4 bg-transparent min-h-[300px] flex items-center" data-mermaid={mermaidGraph}>
+<div class="mermaid-container w-full overflow-x-auto flex justify-center py-4 bg-transparent min-h-[300px] flex items-center" data-mermaid={mermaidGraph} data-conditional={conditionalEdges.join(',')}>
 </div>
+
+<ul class="relation-legend flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 pb-4 text-xs text-slate-600 dark:text-slate-400">
+  <li class="flex items-center gap-2">
+    <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" /></svg>
+    implies
+  </li>
+  <li class="flex items-center gap-2">
+    <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" class="stroke-sky-600 dark:stroke-sky-400" stroke-width="2" stroke-dasharray="5 3" /></svg>
+    implies under the stated condition
+  </li>
+  <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm border-2 border-emerald-600 dark:border-emerald-400"></span>FHE-compatible</li>
+  <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm border-2 border-amber-600 dark:border-amber-400"></span>compatible in restricted cases</li>
+  <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm border-2 border-rose-600 dark:border-rose-400"></span>FHE-incompatible</li>
+</ul>
 
 <script>
   import mermaid from 'mermaid';
@@ -55,10 +77,13 @@ notions.forEach(notion => {
         lineColor: '#94a3b8',
         secondaryColor: '#f1f5f9',
         tertiaryColor: '#f8fafc',
-        edgeLabelBackground: '#ffffff'
+        edgeLabelBackground: '#f1f5f9'
       }
     };
   };
+
+  const DARK = { compat: '#34d399', partial: '#fbbf24', incompat: '#fb7185', conditional: '#38bdf8' };
+  const LIGHT = { compat: '#059669', partial: '#d97706', incompat: '#e11d48', conditional: '#0284c7' };
 
   const renderGraphs = async () => {
     const isDark = document.documentElement.classList.contains('dark');
@@ -68,8 +93,17 @@ notions.forEach(notion => {
     
     const containers = document.querySelectorAll('.mermaid-container');
     for (const container of containers) {
-      const code = container.getAttribute('data-mermaid');
-      if (code) {
+      const base = container.getAttribute('data-mermaid');
+      if (base) {
+        const c = isDark ? DARK : LIGHT;
+        const conditional = (container.getAttribute('data-conditional') || '').split(',').filter(Boolean);
+        let code = base;
+        code += `  classDef compat stroke:${c.compat},stroke-width:2px\n`;
+        code += `  classDef partial stroke:${c.partial},stroke-width:2px\n`;
+        code += `  classDef incompat stroke:${c.incompat},stroke-width:2px\n`;
+        if (conditional.length > 0) {
+          code += `  linkStyle ${conditional.join(',')} stroke:${c.conditional},stroke-width:2px,stroke-dasharray:6 4\n`;
+        }
         const id = 'mermaid-' + Math.random().toString(36).slice(2, 11);
         try {
           const { svg } = await mermaid.render(id, code);
@@ -90,3 +124,9 @@ notions.forEach(notion => {
 
   document.addEventListener('theme-changed', renderGraphs);
 </script>
+
+<style is:global>
+  .mermaid-container a { text-decoration: none; }
+  .mermaid-container .edgeLabel, .mermaid-container .edgeLabel p, .mermaid-container .edgeLabel span { color: #0284c7 !important; }
+  .dark .mermaid-container .edgeLabel, .dark .mermaid-container .edgeLabel p, .dark .mermaid-container .edgeLabel span { color: #38bdf8 !important; }
+</style>

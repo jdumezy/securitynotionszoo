@@ -5,6 +5,19 @@ import { getCollection } from "astro:content";
 
 const allNotions = await getCollection("notions");
 const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.tags))).sort();
+const oracleTags = allTags.filter((tag) => tag.endsWith("oracle"));
+const propertyTags = allTags.filter((tag) => !tag.endsWith("oracle"));
+const tagGroups = [
+  { label: "Oracle", tags: oracleTags },
+  { label: "Property", tags: propertyTags },
+];
+// Same classes as the relation map: FHE-compatible, restricted, FHE-incompatible.
+const compatibility = (tags: string[]) =>
+  tags.includes("FHE-compatible")
+    ? { dot: "bg-emerald-600 dark:bg-emerald-400", label: "FHE-compatible" }
+    : tags.includes("FHE-incompatible")
+      ? { dot: "bg-rose-600 dark:bg-rose-400", label: "FHE-incompatible" }
+      : { dot: "bg-amber-600 dark:bg-amber-400", label: "Compatible in restricted cases" };
 ---
 
 <BaseLayout
@@ -83,11 +96,21 @@ const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.ta
       >
     </div>
 
-    <div class="flex flex-wrap gap-2 mb-8" id="tag-filters">
-      <button class="filter-btn active px-3 py-1.5 text-sm font-medium rounded-md transition-colors bg-sky-600 text-white dark:bg-accent hover:opacity-90" data-tag="all">All</button>
+    <div class="mb-8 space-y-3" id="tag-filters">
+      <div class="flex gap-2">
+        <span class="w-20 shrink-0"></span>
+        <button class="filter-btn active px-3 py-1.5 text-sm font-medium rounded-md transition-colors bg-sky-600 text-white dark:bg-accent hover:opacity-90" data-tag="all">All</button>
+      </div>
       {
-        allTags.map((tag) => (
-          <button class="filter-btn px-3 py-1.5 text-sm font-medium rounded-md transition-colors bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700" data-tag={tag}>{tag}</button>
+        tagGroups.map((group) => (
+          <div class="flex gap-2">
+            <span class="w-20 shrink-0 pt-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">{group.label}</span>
+            <div class="flex flex-wrap gap-2">
+              {group.tags.map((tag) => (
+                <button class="filter-btn px-3 py-1.5 text-sm font-medium rounded-md transition-colors bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700" data-tag={tag}>{tag}</button>
+              ))}
+            </div>
+          </div>
         ))
       }
     </div>
@@ -101,7 +124,8 @@ const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.ta
             data-tags={notion.data.tags.join(',')}
           >
             <article class="h-full bg-white dark:bg-slate-800/20 rounded-xl p-6 border border-slate-200 dark:border-slate-700/50 hover:border-slate-400 dark:hover:border-slate-500 transition-all hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:shadow-lg hover:-translate-y-1">
-              <h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-accent mb-2 transition-colors">
+              <h3 class="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-accent mb-2 transition-colors">
+                <span class={`inline-block w-2.5 h-2.5 rounded-full ${compatibility(notion.data.tags).dot}`} title={compatibility(notion.data.tags).label} aria-label={compatibility(notion.data.tags).label}></span>
                 {notion.data.acronym}
               </h3>
               <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 line-clamp-2 transition-colors">
