@@ -8,7 +8,7 @@ introduced_in:
     authors: ["Ran Canetti", "Hugo Krawczyk", "Jesper B. Nielsen"]
     year: 2003
     link: "https://link.springer.com/chapter/10.1007/978-3-540-45146-4_33"
-implies: ["vCCAD"]
+implies: ["CCA1.5"]
 implied_by: ["gCCA"]
 ---
 
@@ -53,4 +53,8 @@ For FHE, RCCA is not achievable - the same fundamental incompatibility as CCA2 a
 
 ## Further Reading
 
-The RCCA notion was introduced by [Canetti, Krawczyk, and Nielsen (CRYPTO 2003)](https://link.springer.com/chapter/10.1007/978-3-540-45146-4_33). It sits strictly between CCA2 and vCCAD in the hierarchy of security notions. For a comparison with FHE-specific notions, see [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812).
+The RCCA notion was introduced by [Canetti, Krawczyk, and Nielsen (CRYPTO 2003)](https://link.springer.com/chapter/10.1007/978-3-540-45146-4_33).
+Manulis and Nguyen state that RCCA implies vCCA (Theorem 5 of ePrint 2024/202), but the extractor in their proof uses the challenge-specific RCCA oracle, which a standalone extractor does not have, and the implication fails for an extractor that sees only the public key and the queried ciphertext.
+The taxonomy therefore records no edge from RCCA to vCCA or vCCAD.
+RCCA implies CCA1.5: the reduction answers a post-challenge validity query with valid when the RCCA oracle returns its test symbol, with invalid when it returns bottom, and with valid otherwise.
+For a comparison with FHE-specific notions, see [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812).

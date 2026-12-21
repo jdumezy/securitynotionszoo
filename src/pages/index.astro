@@ -31,14 +31,11 @@ const allTags = Array.from(new Set(allNotions.flatMap((notion) => notion.data.ta
       due to ciphertext malleability and inherent noise. This has led to the
       definition of a wide variety of specialized attacks and security notions.
       The relationship map below illustrates this landscape of alternative
-      security definitions tailored for FHE. Directed arrows indicate
-      theoretical implications (<span class="font-serif italic">A</span> &rarr; <span
-        class="font-serif italic">B</span
-      > means <span class="font-serif italic">A</span> implies <span
-        class="font-serif italic">B</span
-      >, i.e. that <span class="font-serif italic">A</span> is (usually) a strictly
-      stronger notion than <span class="font-serif italic">B</span>). Click on
-      any notion in the graph or the list below for more information.
+      security definitions tailored for FHE.
+      An arrow A &rarr; B means every scheme secure under A is secure under B.
+      A dashed arrow means the implication holds only under the stated condition.
+      Strictness requires a separate result.
+      Click on any notion in the graph or the list below for more information.
     </p>
     <p
       class="text-lg text-slate-600 dark:text-slate-400 text-justify transition-colors mt-4"

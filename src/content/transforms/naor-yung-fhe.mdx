@@ -14,4 +14,11 @@ tags: ["lwe", "naor-yung", "public-verifier"]
 
 The first fully working adaptation of the Naor-Yung double-encryption paradigm to fully homomorphic encryption, due to Yang, Yu, and Susilo at CRYPTO 2025. Each fresh ciphertext is a pair of LWE-based FHE encryptions of the same plaintext under two independent public keys, together with a specialised succinct argument that the two ciphertexts encrypt the same message. Homomorphic evaluation is performed in parallel on both copies, and the correctness witness (the tuple of input ciphertexts consumed by the evaluation) is attached so that the decryption oracle can run the scheme's `Verify` algorithm to decide whether the ciphertext comes from a legitimate derivation.
 
-The construction reaches **IV-CCA** security (strictly between CCA1 and vCCA): the post-challenge decryption oracle accepts any ciphertext whose declared input list does not contain the challenge. The Yang-Yu-Susilo argument replaces the general-purpose zk-SNARKs used in the vCCA blueprints of Manulis and Nguyen with a tailored argument specific to the Naor-Yung relation, which lets the security proof go through in the standard model under the LWE assumption alone, without non-falsifiable assumptions such as Knowledge-of-Exponent or Linear-Only Homomorphism. The underlying FHE must be **perfectly correct**, which the authors obtain by using truncated discrete Gaussians with exact $L_\infty$ bounds; this is why the construction targets IV-CCA and the general approximate regime is out of scope.
+The construction reaches **IV-CCA** security.
+The post-challenge decryption oracle accepts ciphertexts that pass verification and whose declared input list excludes the challenge.
+IV-CCA strictly implies CCA1 and CCA1.5, as stated by [Yang, Yu, and Susilo (ePrint 2026/1756, Remark 4.1)](https://eprint.iacr.org/2026/1756).
+In their correct single-hop setting, vCCA implies IV-CCA.
+The separation between vCCA and IV-CCA remains unproved.
+The Yang-Yu-Susilo argument replaces the general-purpose zk-SNARKs used in the vCCA blueprints of Manulis and Nguyen with a tailored argument specific to the Naor-Yung relation, which lets the security proof go through in the standard model under the LWE assumption alone, without non-falsifiable assumptions such as Knowledge-of-Exponent or Linear-Only Homomorphism.
+The underlying FHE must be **perfectly correct**.
+The authors obtain perfect correctness using truncated discrete Gaussians with exact $L_\infty$ bounds.

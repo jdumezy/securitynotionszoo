@@ -9,7 +9,7 @@ introduced_in:
     year: 2024
     link: "https://eprint.iacr.org/2024/1207"
 implies: ["CPA"]
-implied_by: ["vCCA"]
+implied_by: ["vCCAD"]
 ---
 
 ## Overview
@@ -18,7 +18,10 @@ Semi-Active (SA) security, introduced by Walter, is an FHE security notion tailo
 
 Compared to CPAD, the SA decryption oracle accepts **externally computed** ciphertexts: the adversary submits a ciphertext $c$ alongside a function $f$ and a list of indices into the encryption state, and the game decrypts $c$ provided the claimed computation does not itself reveal the challenge bit. The motivation is that in an FHE+SNARG application, the server returns an arbitrary ciphertext and the SNARG pins down how it was allegedly derived; SA models that pin-down as a constraint checked inside the decryption oracle. Unlike vCCA, no witness extractor is assumed -- the adversary itself declares the derivation.
 
-Walter proved that SA sits strictly between IND-CPA and IND-vCCA, and is **incomparable** with IND-CCA1, IND-CCVA, IND-CCA1.5, and funcCPA. In particular, none of these four notions implies SA and SA implies none of them -- SA is a separate axis of strengthening, not a point on the classical CPA $\to$ CCA1 $\to$ CCA2 ladder.
+Walter proves that SA is strictly stronger than CPA.
+SA is **incomparable** with IND-CCA1, IND-CCVA, IND-CCA1.5, and funcCPA.
+Checri, Clet, Renard, and Sirdey prove that vCCAD implies SA directly in Proposition 25 of [ePrint 2026/203](https://eprint.iacr.org/2026/203).
+They leave the direct implication from vCCA open in the general regime.
 
 ## Formal Definition
 
@@ -48,7 +51,8 @@ Walter's main reason to define SA is to answer the question "does a SNARG for co
 
 Walter also establishes the following relational picture (§4 of the paper):
 
-- **CPA $\prec$ SA $\prec$ vCCA** (Lemma 1): SA is strictly stronger than CPA and strictly weaker than vCCA.
+- **CPA $\prec$ SA.** Walter obtains an SA-secure scheme from a vCCA-secure one by modifying decryption to check the declared inputs against the extractor.
+  Lemma 1 of [ePrint 2024/1207](https://eprint.iacr.org/2024/1207) notes that the unmodified scheme "is not IND-SA secure as is".
 - **SA and CCA1 are incomparable.** $\mathsf{IND\text{-}SA} \not\Rightarrow \mathsf{IND\text{-}CCA1}$ is Walter's Lemma 3, instantiated by the §5 FHE+SNARG construction -- essentially the [VKH23] scheme that Manulis and Nguyen showed *not* to be IND-CCA1 secure. The reverse $\mathsf{IND\text{-}CCA1} \not\Rightarrow \mathsf{IND\text{-}SA}$ follows from Lemma 2 combined with the trivial implication $\mathsf{IND\text{-}CCA1.5} \Rightarrow \mathsf{IND\text{-}CCA1}$.
 - **SA and CCVA are incomparable** (Lemma 4 for the $\mathsf{IND\text{-}SA} \not\Rightarrow \mathsf{IND\text{-}CCVA}$ direction; the other direction follows from Lemma 2 and $\mathsf{IND\text{-}CCA1.5} \Rightarrow \mathsf{IND\text{-}CCVA}$).
 - **SA and CCA1.5 are incomparable** (Lemma 2 for $\mathsf{IND\text{-}CCA1.5} \not\Rightarrow \mathsf{IND\text{-}SA}$; Lemma 3 via $\mathsf{IND\text{-}SA} \not\Rightarrow \mathsf{IND\text{-}CCA1}$ gives the other direction since CCA1.5 $\Rightarrow$ CCA1).
@@ -68,4 +72,7 @@ Define $\mathcal{E}'$ by having $\mathcal{E}'.\mathsf{Eval}$ output $(c, \pi)$ w
 
 ## Further Reading
 
-The SA notion was introduced by [Walter (ePrint 2024/1207)](https://eprint.iacr.org/2024/1207). A presentation of SA alongside the rest of the FHE security landscape can be found in [Renard (PhD thesis, 2025)](https://theses.hal.science/tel-05421880v1/file/157007_RENARD_2025_archivage.pdf), §2.3.4. For the contrast with vCCA and the stronger notion it implies, see [Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202). The state-tracking structure that SA inherits originates in the IND-CPAD game of [Li and Micciancio (Eurocrypt 2021)](https://eprint.iacr.org/2020/1533).
+The SA notion was introduced by [Walter (ePrint 2024/1207)](https://eprint.iacr.org/2024/1207).
+Section 2.3.4 of [Renard (PhD thesis, 2025)](https://theses.hal.science/tel-05421880v1/file/157007_RENARD_2025_archivage.pdf) places SA in the FHE security landscape.
+For the definition of vCCA, see [Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202).
+The state-tracking structure that SA inherits originates in the IND-CPAD game of [Li and Micciancio (Eurocrypt 2021)](https://eprint.iacr.org/2020/1533).

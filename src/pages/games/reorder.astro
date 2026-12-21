@@ -231,8 +231,9 @@ const gameJson = JSON.stringify(gameData).replace(/</g, "\\u003c");
       <div
         class="text-sm text-slate-500 dark:text-slate-400 text-center transition-colors"
       >
-        A directed arrow A &rarr; B means <em>A implies B</em>: A is the
-        stronger notion.
+        An arrow A &rarr; B means every scheme secure under A is secure under B.
+        A dashed arrow means the implication holds only under the stated condition.
+        Strictness requires a separate result.
       </div>
     </section>
 

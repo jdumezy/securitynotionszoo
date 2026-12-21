@@ -8,8 +8,10 @@ introduced_in:
     authors: ["Chris Brzuska", "Sébastien Canard", "Caroline Fontaine", "Duong Hieu Phan", "David Pointcheval", "Marc Renard", "Renaud Sirdey"]
     year: 2025
     link: "https://eprint.iacr.org/2024/812"
-implies: ["vCCA", "sCPAD"]
-implied_by: ["RCCA"]
+implies: ["vCCA", "sCPAD", "CPAD", "SA"]
+implied_by: []
+conditions:
+  sCPAD: "public key"
 ---
 
 ## Overview
@@ -25,6 +27,7 @@ This semantic filtering is strictly more permissive than vCCA's syntactic filter
 Yet because vCCAD also inherits CPAD-style tracking of left and right messages across all oracle queries, it captures both the malleability attacks that vCCA prevents and the noise-leakage attacks that CPAD prevents.
 
 Brzuska et al. proved that vCCAD is the strongest CCA security notion known to be achievable by FHE in the general regime, with strict implications $\mathsf{CPAD} \prec \mathsf{vCCAD}$ and $\mathsf{vCCA} \prec \mathsf{vCCAD}$.
+Lemma 1 of [Brzuska et al. (ePrint 2024/812)](https://eprint.iacr.org/2024/812) gives the implication from vCCAD to CPAD.
 In the correct regime, however, vCCAD and vCCA are all equivalent.
 
 ## Formal Definition

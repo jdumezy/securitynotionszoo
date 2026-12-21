@@ -4,6 +4,9 @@ import { getCollection } from 'astro:content';
 
 const allNotions = await getCollection('notions');
 allNotions.sort((a, b) => a.data.acronym.localeCompare(b.data.acronym));
+const byAcronym = new Map(allNotions.map((notion) => [notion.data.acronym, notion]));
+const relationLabel = (acronym: string, condition?: string) =>
+  condition === undefined ? acronym : `${acronym} (${condition})`;
 
 const renderedNotions = await Promise.all(
   allNotions.map(async (notion) => {
@@ -80,13 +83,13 @@ const renderedNotions = await Promise.all(
               {notion.data.implies.length > 0 && (
                 <div class="text-sm">
                   <span class="text-slate-500 dark:text-slate-500 font-medium mr-2 transition-colors">Implies:</span>
-                  <span class="text-slate-700 dark:text-slate-300 transition-colors">{notion.data.implies.join(', ')}</span>
+                  <span class="text-slate-700 dark:text-slate-300 transition-colors">{notion.data.implies.map((target) => relationLabel(target, notion.data.conditions[target])).join(', ')}</span>
                 </div>
               )}
               {notion.data.implied_by.length > 0 && (
                 <div class="text-sm">
                   <span class="text-slate-500 dark:text-slate-500 font-medium mr-2 transition-colors">Implied by:</span>
-                  <span class="text-slate-700 dark:text-slate-300 transition-colors">{notion.data.implied_by.join(', ')}</span>
+                  <span class="text-slate-700 dark:text-slate-300 transition-colors">{notion.data.implied_by.map((source) => relationLabel(source, byAcronym.get(source)?.data.conditions[notion.data.acronym])).join(', ')}</span>
                 </div>
               )}
             </div>

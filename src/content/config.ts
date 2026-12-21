@@ -17,6 +17,7 @@ const notionsCollection = defineCollection({
     ).optional().default([]),
     implies: z.array(z.string()).optional().default([]),
     implied_by: z.array(z.string()).optional().default([]),
+    conditions: z.record(z.string(), z.string()).optional().default({}),
   }),
 });
 

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReadProgressBar from '../../components/ReadProgressBar.astro';
 import BackToTop from '../../components/BackToTop.astro';
@@ -14,19 +15,30 @@ export async function getStaticPaths() {
   }));
 }
 
+interface Props {
+  notion: CollectionEntry<'notions'>;
+  allNotions: CollectionEntry<'notions'>[];
+}
+
 const { notion, allNotions } = Astro.props;
 const { Content } = await notion.render();
 
 const acronymMap = new Map(
-  allNotions.map((n: any) => [n.data.acronym, { acronym: n.data.acronym, title: n.data.title, slug: n.slug }])
+  allNotions.map((n) => [n.data.acronym, n])
 );
 
-const impliesResolved = notion.data.implies
-  .map((a: string) => acronymMap.get(a))
-  .filter(Boolean);
-const impliedByResolved = notion.data.implied_by
-  .map((a: string) => acronymMap.get(a))
-  .filter(Boolean);
+const resolveRelations = (acronyms: string[], incoming: boolean) => acronyms.flatMap((acronym) => {
+  const related = acronymMap.get(acronym);
+  if (!related) return [];
+
+  const condition = incoming
+    ? related.data.conditions[notion.data.acronym]
+    : notion.data.conditions[acronym];
+  return [{ acronym, title: related.data.title, slug: related.slug, condition }];
+});
+
+const impliesResolved = resolveRelations(notion.data.implies, false);
+const impliedByResolved = resolveRelations(notion.data.implied_by, true);
 
 const sourceFile = `src/content/notions/${notion.slug}.mdx`;
 const datePublished = gitFirstMod(sourceFile);
@@ -123,10 +135,10 @@ const pageTitle =
               <div class="flex-1">
                 <h4 class="text-xs font-medium text-slate-600 dark:text-slate-500 mb-2 transition-colors">Implied By</h4>
                 <div class="flex flex-wrap gap-2">
-                  {notion.data.implied_by.map((rel: string) => (
-                    <span class="px-2 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-600 transition-colors">
-                      {rel}
-                    </span>
+                  {impliedByResolved.map(({ acronym, slug, condition }) => (
+                    <a href={`/notions/${slug}/`} class="px-2 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-600 transition-colors">
+                      {acronym}{condition !== undefined && <span class="ml-1 font-normal text-slate-500 dark:text-slate-400">({condition})</span>}
+                    </a>
                   ))}
                 </div>
               </div>
@@ -136,10 +148,10 @@ const pageTitle =
               <div class="flex-1">
                 <h4 class="text-xs font-medium text-slate-600 dark:text-slate-500 mb-2 transition-colors">Implies</h4>
                 <div class="flex flex-wrap gap-2">
-                  {notion.data.implies.map((rel: string) => (
-                    <span class="px-2 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-600 transition-colors">
-                      {rel}
-                    </span>
+                  {impliesResolved.map(({ acronym, slug, condition }) => (
+                    <a href={`/notions/${slug}/`} class="px-2 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-600 transition-colors">
+                      {acronym}{condition !== undefined && <span class="ml-1 font-normal text-slate-500 dark:text-slate-400">({condition})</span>}
+                    </a>
                   ))}
                 </div>
               </div>

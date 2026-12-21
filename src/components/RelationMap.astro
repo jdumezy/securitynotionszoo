@@ -14,12 +14,12 @@ notions.forEach(notion => {
   mermaidGraph += `  ${acronym}["${acronym}"]\n`;
   mermaidGraph += `  click ${acronym} "/notions/${notion.slug}/" "Go to ${acronym}"\n`;
 
-  // A --> B means A implies B (A is a strictly stronger notion)
-  if (notion.data.implies && notion.data.implies.length > 0) {
-    notion.data.implies.forEach(target => {
-      mermaidGraph += `  ${acronym} --> ${target}\n`;
-    });
-  }
+  // A --> B means A implies B. Strictness requires a separate result.
+  notion.data.implies.forEach(target => {
+    const condition = notion.data.conditions[target];
+    const arrow = condition === undefined ? '-->' : `-.->|${condition.replace(/[|"]/g, ' ')}|`;
+    mermaidGraph += `  ${acronym} ${arrow} ${target}\n`;
+  });
 });
 ---
 
@@ -44,7 +44,8 @@ notions.forEach(notion => {
         primaryBorderColor: '#475569',
         lineColor: '#64748b',
         secondaryColor: '#334155',
-        tertiaryColor: '#0f172a'
+        tertiaryColor: '#0f172a',
+        edgeLabelBackground: '#0f172a'
       } : {
         darkMode: false,
         background: 'transparent',
@@ -53,7 +54,8 @@ notions.forEach(notion => {
         primaryBorderColor: '#cbd5e1',
         lineColor: '#94a3b8',
         secondaryColor: '#f1f5f9',
-        tertiaryColor: '#f8fafc'
+        tertiaryColor: '#f8fafc',
+        edgeLabelBackground: '#ffffff'
       }
     };
   };

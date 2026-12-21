@@ -8,7 +8,7 @@ introduced_in:
     authors: ["Manoj Prabhakaran", "Mike Rosulek"]
     year: 2008
     link: "https://link.springer.com/chapter/10.1007/978-3-540-70583-3_54"
-implies: []
+implies: ["CCA1"]
 implied_by: ["vCCA"]
 ---
 
@@ -42,6 +42,7 @@ The game proceeds as follows:
 6. $\mathcal{A}$ outputs a guess $b'$.
 
 The scheme is HCCA-secure if the advantage $|\Pr[b' = b] - 1/2|$ is negligible for all PPT adversaries.
+Restricting the HCCA experiment to pre-challenge decryption gives CCA1 by a hybrid through the rigged challenge, whose distribution does not depend on the chosen message.
 
 ## Attacks & Relevance
 
