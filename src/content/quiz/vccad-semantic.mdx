@@ -6,7 +6,7 @@ choices:
   - "It restricts the game to symmetric-key settings"
   - "It removes the post-challenge oracle"
 correct: 0
-explanation: "vCCAD (Brzuska et al., 2025) strengthens vCCA specifically for approximate FHE. Instead of asking whether a query was syntactically derived from the challenge, the oracle filters semantically: it refuses queries where the claimed function $f$ would produce different outputs on $m_0$ and $m_1$. This combines vCCA's protection against malleability with CPAD's protection against noise leakage."
+explanation: "vCCAD (Brzuska et al., 2025) strengthens vCCA for approximate FHE. For every decryption query, the oracle extracts the function and its input ciphertexts. It returns the decryption only if the left and right evaluations agree. The adversary performs evaluations locally."
 relatedNotion: "vccad"
 tags: ["cca", "fhe"]
 ---
