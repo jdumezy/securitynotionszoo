@@ -27,7 +27,7 @@ Meanwhile, CCA1 does not provide post-challenge decryption access.
 vCCA occupies a middle ground: it grants the adversary a post-challenge decryption oracle (like CCA2), but this oracle rejects any ciphertext that is a byproduct of the challenge ciphertext - identified by a sound witness extractor.
 The filter rejects every query whose extracted input list contains the challenge.
 
-Manulis and Nguyen proved that vCCA is strictly stronger than CCA1 and strictly weaker than CCA2.
+Manulis and Nguyen proved that vCCA is strictly stronger than CCA1. Their placement of vCCA below CCA2 goes through RCCA (Theorem 5), whose proof fails (see [RCCA](/notions/rcca/)).
 Their Definition 6 gives the implication to CCA1 directly because the pre-challenge decryption oracle is unrestricted.
 Importantly, the single-challenge and multi-challenge variants of vCCA are equivalent, as the standard hybrid argument applies: the extractor-based filtering prevents an adversary from detecting the transition point in a hybrid game.
 
@@ -52,7 +52,7 @@ In an FHE deployment, a decryption oracle naturally arises whenever the secret k
 The vCCA decryption oracle blocks exactly these queries.
 
 However, vCCA was originally defined and studied under the correctness assumption.
-Under correctness and a well-formedness assumption on the adversary, vCCA and vCCAD coincide (Proposition 7 of ePrint 2024/812).
+Under correctness and a well-formedness assumption on the adversary, vCCA and vCCAD coincide (Propositions 7, 12 and 13 of ePrint 2024/812).
 In the general regime, vCCAD is strictly stronger (Proposition 8 of ePrint 2024/812).
 In the general regime where approximate FHE schemes are allowed, vCCA does not imply CPAD security - it only implies the weaker $\mathsf{CPAD}_1$ variant.
 Conversely, CPAD does not imply vCCA.
@@ -73,8 +73,6 @@ All require a SNARK for the language of correct homomorphic evaluations.
 The vCCA notion was introduced in [Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202).
 [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) clarified the relationship between vCCA and CPAD: $\mathsf{vCCA}^{SC}$ implies $\mathsf{CPAD}_1$ but neither implies nor is implied by $\mathsf{CPAD}_2$ or full $\mathsf{CPAD}$, contrary to informal claims in the original paper.
 They also established that $\mathsf{vCCA}^{SC} \equiv \mathsf{vCCA}$ (the multi-challenge variant adds no strength) and that $\mathsf{vCCA}^{SC} \prec \mathsf{vCCAD}^{SC}$ in the general regime - motivating the stronger vCCAD notion.
-[Yang, Yu, and Susilo (ePrint 2026/1756, Remark 4.1)](https://eprint.iacr.org/2026/1756) state that IV-CCA strictly implies CCA1 and CCA1.5.
-In their correct single-hop setting, vCCA implies IV-CCA.
-The separation between vCCA and IV-CCA remains unproved.
+In the correct single-hop setting, vCCA implies [IV-CCA](/notions/ivcca/).
 [Viand, Knabenhans, and Hithnawi (arXiv 2023)](https://arxiv.org/abs/2301.07041) proposed a fixed-function CCA1-style notion for verifiable FHE.
 [Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202) show that the generic construction fails even that guarantee.

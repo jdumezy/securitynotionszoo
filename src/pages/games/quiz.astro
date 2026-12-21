@@ -454,7 +454,11 @@ const quizJson = JSON.stringify(quizData).replace(/</g, "\\u003c");
         if (tagged.length === 0) return null;
         const n = pick(tagged);
         const correctTag = pick(n.tags);
-        const distractorPool = allTags.filter((t) => !n.tags.includes(t));
+        // FHE-compatibility tags are only safe distractors for notions with a plain compatible or incompatible tag.
+        const plainCompat = n.tags.includes("FHE-compatible") || n.tags.includes("FHE-incompatible");
+        const distractorPool = allTags.filter(
+          (t) => !n.tags.includes(t) && (plainCompat || !t.startsWith("FHE-")),
+        );
         if (distractorPool.length < 1) return null;
         const distractors = sample(distractorPool, Math.min(3, distractorPool.length));
         const choices = shuffle([correctTag, ...distractors]);

@@ -16,9 +16,7 @@ An adaptation of the Naor-Yung double-encryption paradigm to single-hop FHE, due
 
 The construction reaches **IV-CCA** security.
 The post-challenge oracle returns $\bot$ on invalid decryption and $\top$ if input verification fails or the list contains the challenge. Otherwise it returns the plaintext.
-IV-CCA strictly implies CCA1 and CCA1.5, as stated by [Yang, Yu, and Susilo (ePrint 2026/1756, Remark 4.1)](https://eprint.iacr.org/2026/1756).
-In their correct single-hop setting, vCCA implies IV-CCA.
-The separation between vCCA and IV-CCA remains unproved.
+See [IV-CCA](/notions/ivcca/) for its relation to vCCA, CCA1 and CCA1.5.
 The Yang-Yu-Susilo construction uses a tailored evaluation argument specific to the double-encryption relation. The resulting single-hop FHE scheme achieves IV-CCA security in the standard model under circular-secure LWE, without general-purpose SNARKs. See [ePrint 2026/1756, Corollary 4.1](https://eprint.iacr.org/2026/1756).
 The underlying FHE needs **perfect correctness** and strong evaluation correctness.
 The authors obtain perfect correctness using truncated discrete Gaussians with exact $L_\infty$ bounds.

@@ -9,7 +9,7 @@ introduced_in:
     year: 2021
     link: "https://eprint.iacr.org/2020/1533"
 implies: ["CPA"]
-implied_by: ["sCPAD", "vCCAD"]
+implied_by: ["sCPAD", "vCCAD", "SA"]
 ---
 
 ## Overview
@@ -75,8 +75,8 @@ where:
 - **$\mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC}$** is the single-challenge variant (one challenge request with $m_0 \neq m_1$).
 - **$\mathsf{CPAD}$** is the full multi-challenge (Left-or-Right) variant.
 
-The separations up to $\mathsf{CPAD}^{SC}$ are strict (Propositions 4.1 and 4.3 to 4.7 of [Renard's PhD thesis](https://theses.hal.science/tel-05421880v1/file/157007_RENARD_2025_archivage.pdf)).
-The last step is strict for additive schemes and open for FHE schemes. The more permissive $\mathsf{CPAD}^+_{1.5}$ returns True at the challenge index and checks validity at every other index. Proposition 4.7 discusses strictness for linear-only HE with a prime-power plaintext modulus.
+The separations up to $\mathsf{CPAD}^{SC}$ are strict (Propositions 4.1, 4.5 and 4.6 of [Renard's PhD thesis](https://theses.hal.science/tel-05421880v1/file/157007_RENARD_2025_archivage.pdf)).
+The last step is strict for additive schemes (Proposition 4.3) and open for FHE schemes. The more permissive $\mathsf{CPAD}^+_{1.5}$ returns True at the challenge index and checks validity at every other index. Proposition 4.7 discusses strictness for linear-only HE with a prime-power plaintext modulus.
 
 With negligible correctness error across all admitted evaluations, the listed variants collapse: $\mathsf{CPAD}_1 \equiv \mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC} \equiv \mathsf{CPAD}$ (all equivalent to CPA).
 

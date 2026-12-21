@@ -9,17 +9,19 @@ const byAcronym: Record<string, Notion> = Object.fromEntries(
   notions.map((n) => [n.data.acronym, n]),
 );
 
-// Transitive closure of the full implies graph, keyed by acronym
+// Transitive closure of the unconditional implies graph, keyed by acronym
+const unconditional = (n: (typeof notions)[number]) =>
+  n.data.implies.filter((t) => !(t in n.data.conditions));
 const closure: Record<string, Set<string>> = {};
 for (const n of notions) {
   const seen = new Set<string>();
-  const stack = [...n.data.implies];
+  const stack = [...unconditional(n)];
   while (stack.length) {
     const a = stack.pop()!;
     if (seen.has(a)) continue;
     seen.add(a);
     const child = byAcronym[a];
-    if (child) stack.push(...child.data.implies);
+    if (child) stack.push(...unconditional(child));
   }
   closure[n.data.acronym] = seen;
 }
@@ -232,7 +234,7 @@ const gameJson = JSON.stringify(gameData).replace(/</g, "\\u003c");
         class="text-sm text-slate-500 dark:text-slate-400 text-center transition-colors"
       >
         An arrow A &rarr; B means every scheme secure under A is secure under B.
-        A dashed arrow means the implication holds only under the stated condition.
+        Implications that hold only under a condition are left out.
         Strictness requires a separate result.
       </div>
     </section>

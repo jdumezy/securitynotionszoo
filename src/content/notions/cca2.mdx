@@ -20,7 +20,7 @@ It extends CCA1 by allowing the adversary to continue querying the decryption or
 CCA2 sits at the top of the classical hierarchy of indistinguishability notions: IND-CPA $\Leftarrow$ IND-CCA1 $\Leftarrow$ IND-CCA2, where both implications are strict [[BDPR98](https://www.di.ens.fr/david.pointcheval/Documents/Papers/1998_crypto.pdf)].
 CCA2 captures a very powerful adversary model: one who can adaptively craft decryption queries based on the challenge ciphertext, attempting to extract information through related ciphertexts.
 This notion is considered the gold standard for general-purpose public-key encryption, although it is sometimes criticized for being too strong.
-As with CPA, the single-challenge and multiple-challenge variants of CCA2 are equivalent [[Bellare and Sahai, Section 6](https://eprint.iacr.org/2006/228)].
+As with CPA, the single-challenge and multiple-challenge variants of CCA2 are equivalent (Bellare, Boldyreva, and Micali, Eurocrypt 2000).
 
 In the FHE context, CCA2 is incompatible with homomorphic evaluation. Given a challenge ciphertext $c^*$, an adversary can evaluate a supported function $f$ that changes both candidate messages and keeps their outputs distinct. Correct evaluation yields a ciphertext $c' \neq c^*$ whose decryption reveals $f(m_b)$ and distinguishes the two messages.
 

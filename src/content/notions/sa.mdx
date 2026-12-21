@@ -8,7 +8,9 @@ introduced_in:
     authors: ["Michael Walter"]
     year: 2024
     link: "https://eprint.iacr.org/2024/1207"
-implies: ["CPA"]
+implies: ["CPAD", "CPA"]
+conditions:
+  CPAD: "single hop"
 implied_by: ["vCCAD"]
 ---
 
@@ -20,7 +22,7 @@ Compared to CPAD, the SA decryption oracle accepts **externally computed** ciphe
 
 Walter proves that SA is strictly stronger than CPA.
 SA is **incomparable** with IND-CCA1, IND-CCVA, IND-CCA1.5, and funcCPA.
-Checri, Clet, Renard, and Sirdey prove that vCCAD implies SA directly in Proposition 25 of [ePrint 2026/203](https://eprint.iacr.org/2026/203).
+Checri, Clet, Renard, and Sirdey prove that vCCAD implies SA directly in Proposition 25 of [ePrint 2026/203](https://eprint.iacr.org/2026/203), and that SA implies CPAD for single-hop evaluation in Proposition 24.
 They leave the direct implication from vCCA open in the general regime.
 
 ## Formal Definition

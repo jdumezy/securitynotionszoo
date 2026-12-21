@@ -6,7 +6,7 @@ choices:
   - "A validity check from the encryption scheme"
   - "A message-authentication code"
 correct: 1
-explanation: "vCCA (Manulis and Nguyen, 2024) requires a sound extractor, which can be implemented with a SNARK. If the challenge appears among the extracted inputs, the oracle refuses the query. Otherwise the ciphertext is decrypted normally. This places vCCA strictly between CCA1 and CCA2, and makes it useful for FHE without collapsing to trivial insecurity."
+explanation: "vCCA (Manulis and Nguyen, 2024) requires a sound extractor, which can be implemented with a SNARK. If the challenge appears among the extracted inputs, the oracle refuses the query. Otherwise the ciphertext is decrypted normally. This makes vCCA strictly stronger than CCA1 while remaining achievable for FHE."
 relatedNotion: "vcca"
 tags: ["cca", "fhe"]
 ---
