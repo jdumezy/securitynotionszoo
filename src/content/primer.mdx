@@ -66,7 +66,7 @@ Plaintext awareness should be classified carefully. Some formulations behave lik
 Non-falsifiable assumptions and idealized models are not automatically invalid, but they are less direct evidence of concrete security. In the zoo, reductions are stated relative to standard falsifiable assumptions whenever possible, and uses of knowledge assumptions, idealized models, or circular/KDM-style assumptions are flagged explicitly.
 ## Game Hopping
 
-**Game hopping** (also called game playing) is a proof technique introduced by [Bellare and Rogaway (2004)](https://eprint.iacr.org/2004/331) and [Shoup (2004)](https://eprint.iacr.org/2004/332) in which a proof proceeds through a sequence of games $G_0, G_1, \ldots, G_n$:
+**Game hopping** (also called game playing) is a proof technique systematized by [Bellare and Rogaway (2004)](https://eprint.iacr.org/2004/331) and [Shoup (2004)](https://eprint.iacr.org/2004/332) in which a proof proceeds through a sequence of games $G_0, G_1, \ldots, G_n$:
 
 - $G_0$ is the original security game.
 - $G_n$ is a trivial game in which the adversary's advantage is clearly $0$ (e.g., because its winning probability is exactly $1/2$ for an indistinguishability game).

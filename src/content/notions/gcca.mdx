@@ -59,7 +59,7 @@ In the FHE context, gCCA remains incompatible with homomorphic evaluation for th
 
 Any IND-CCA2-secure encryption scheme is immediately IND-gCCA-secure (under the equality relation), so all the classical CCA2 constructions - Cramer-Shoup, Fujisaki-Okamoto, OAEP, and lattice-based KEMs - yield gCCA-secure schemes. The converse does not hold: An, Dodis, and Rabin exhibit gCCA-secure schemes that are not CCA2-secure, precisely the "append a useless bit to a CCA2-secure scheme" family and similar syntactic modifications. They remark, however, that they are not aware of any *natural* encryption scheme that sits in the gap between gCCA and CCA2 - the separating examples are always obtained by artificially degrading a CCA2-secure scheme.
 
-As a standardized instance, Shoup's *benign malleability* variant in ISO 18033-2 uses a concrete efficient relation $\mathcal{R}$ that identifies ciphertexts differing only in operationally meaningless components, providing a practical gCCA-secure encryption standard without requiring strict CCA2.
+Shoup's draft proposal for ISO 18033-2 defines *benign malleability* using an efficient relation on label-ciphertext pairs that share a label and decrypt to the same plaintext.
 
 ## Further Reading
 

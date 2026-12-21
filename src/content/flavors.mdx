@@ -17,7 +17,8 @@ This is the flavor used throughout this zoo unless stated otherwise, and the IND
 Semantic security, introduced by Goldwasser and Micali, captures the intuition that the ciphertext reveals no partial information about the plaintext.
 Formally, anything an adversary can compute about the plaintext given the ciphertext, it could also compute without the ciphertext.
 For standard public-key encryption, semantic security is equivalent to IND-CPA.
-This equivalence was established by Goldwasser and Micali (1984).
+Goldwasser and Micali (1984, Theorem 5.2) proved that polynomial security implies semantic security.
+Watanabe, Shikata, and Imai (2003, Theorem 4) explicitly prove the equivalence.
 
 ### Non-Malleability (NM)
 
