@@ -36,16 +36,16 @@ notions.forEach(notion => {
 
 <ul class="relation-legend flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 pb-4 text-xs text-slate-600 dark:text-slate-400">
   <li class="flex items-center gap-2">
-    <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" /></svg>
+    <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.25" /></svg>
     implies
   </li>
   <li class="flex items-center gap-2">
-    <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" class="stroke-sky-600 dark:stroke-sky-400" stroke-width="2" stroke-dasharray="5 3" /></svg>
+    <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" class="stroke-sky-600 dark:stroke-sky-400" stroke-width="1.5" stroke-dasharray="5 4" /></svg>
     implies under the stated condition
   </li>
-  <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm border-2 border-emerald-600 dark:border-emerald-400"></span>FHE-compatible</li>
-  <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm border-2 border-amber-600 dark:border-amber-400"></span>compatible in restricted cases</li>
-  <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm border-2 border-rose-600 dark:border-rose-400"></span>FHE-incompatible</li>
+  <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded border border-emerald-500 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-400/15"></span>FHE-compatible</li>
+  <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded border border-amber-500 dark:border-amber-400 bg-amber-50 dark:bg-amber-400/15"></span>compatible in restricted cases</li>
+  <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded border border-rose-500 dark:border-rose-400 bg-rose-50 dark:bg-rose-400/15"></span>FHE-incompatible</li>
 </ul>
 
 <script>
@@ -58,23 +58,26 @@ notions.forEach(notion => {
       theme: 'base',
       securityLevel: 'loose',
       fontFamily: 'inherit',
+      flowchart: { curve: 'basis', nodeSpacing: 40, rankSpacing: 56, padding: 14 },
       themeVariables: isDark ? {
+        fontSize: '15px',
         darkMode: true,
         background: 'transparent',
         primaryColor: '#1e293b',
-        primaryTextColor: '#f8fafc',
+        primaryTextColor: '#e2e8f0',
         primaryBorderColor: '#475569',
-        lineColor: '#64748b',
+        lineColor: '#526178',
         secondaryColor: '#334155',
         tertiaryColor: '#0f172a',
-        edgeLabelBackground: '#0f172a'
+        edgeLabelBackground: '#131c2f'
       } : {
+        fontSize: '15px',
         darkMode: false,
         background: 'transparent',
         primaryColor: '#ffffff',
-        primaryTextColor: '#0f172a',
+        primaryTextColor: '#1e293b',
         primaryBorderColor: '#cbd5e1',
-        lineColor: '#94a3b8',
+        lineColor: '#a3b1c4',
         secondaryColor: '#f1f5f9',
         tertiaryColor: '#f8fafc',
         edgeLabelBackground: '#f1f5f9'
@@ -82,8 +85,15 @@ notions.forEach(notion => {
     };
   };
 
-  const DARK = { compat: '#34d399', partial: '#fbbf24', incompat: '#fb7185', conditional: '#38bdf8' };
-  const LIGHT = { compat: '#059669', partial: '#d97706', incompat: '#e11d48', conditional: '#0284c7' };
+  // Border and a faint tint of the same color for each compatibility class.
+  const DARK = {
+    compat: ['#34d399', '#162e3a'], partial: ['#fbbf24', '#2a2c2e'], incompat: ['#fb7185', '#2a2538'],
+    conditional: '#38bdf8',
+  };
+  const LIGHT = {
+    compat: ['#10b981', '#ecfdf5'], partial: ['#f59e0b', '#fffbeb'], incompat: ['#f43f5e', '#fff1f2'],
+    conditional: '#0284c7',
+  };
 
   const renderGraphs = async () => {
     const isDark = document.documentElement.classList.contains('dark');
@@ -98,11 +108,11 @@ notions.forEach(notion => {
         const c = isDark ? DARK : LIGHT;
         const conditional = (container.getAttribute('data-conditional') || '').split(',').filter(Boolean);
         let code = base;
-        code += `  classDef compat stroke:${c.compat},stroke-width:2px\n`;
-        code += `  classDef partial stroke:${c.partial},stroke-width:2px\n`;
-        code += `  classDef incompat stroke:${c.incompat},stroke-width:2px\n`;
+        for (const k of ['compat', 'partial', 'incompat'] as const) {
+          code += `  classDef ${k} stroke:${c[k][0]},fill:${c[k][1]},stroke-width:1.25px\n`;
+        }
         if (conditional.length > 0) {
-          code += `  linkStyle ${conditional.join(',')} stroke:${c.conditional},stroke-width:2px,stroke-dasharray:6 4\n`;
+          code += `  linkStyle ${conditional.join(',')} stroke:${c.conditional},stroke-width:1.5px,stroke-dasharray:5 4\n`;
         }
         const id = 'mermaid-' + Math.random().toString(36).slice(2, 11);
         try {
@@ -127,6 +137,9 @@ notions.forEach(notion => {
 
 <style is:global>
   .mermaid-container a { text-decoration: none; }
-  .mermaid-container .edgeLabel, .mermaid-container .edgeLabel p, .mermaid-container .edgeLabel span { color: #0284c7 !important; }
-  .dark .mermaid-container .edgeLabel, .dark .mermaid-container .edgeLabel p, .dark .mermaid-container .edgeLabel span { color: #38bdf8 !important; }
+  .mermaid-container .node rect { rx: 8px; ry: 8px; }
+  .mermaid-container .node { transition: filter 0.15s; }
+  .mermaid-container .node:hover { filter: brightness(1.15); cursor: pointer; }
+  .mermaid-container .edgeLabel, .mermaid-container .edgeLabel p, .mermaid-container .edgeLabel span { color: #0284c7 !important; font-size: 12px; }
+  .dark .mermaid-container .edgeLabel, .dark .mermaid-container .edgeLabel p, .dark .mermaid-container .edgeLabel span { color: #7dd3fc !important; }
 </style>
