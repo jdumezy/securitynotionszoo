@@ -56,7 +56,7 @@ However, an sCPAD adversary can deliberately set $r' = 0^\lambda$, causing the o
 Bernard et al. introduced a new correctness definition called **ACER correctness** (statistical correctness under Adversarially Chosen Encryption Randomness) tailored to the sCPAD setting.
 A scheme is ACER correct if fresh ciphertexts decrypt perfectly for all choices of randomness, and the failure probability after homomorphic evaluation is negligible even when input ciphertexts were produced with adversarially chosen randomness.
 
-The central result is that IND-CPA security combined with ACER correctness implies sCPAD security.
+The central result is that, for public-key FHE, IND-CPA security combined with ACER correctness implies sCPAD security.
 In contrast, IND-CPA security combined with ordinary statistical correctness suffices for CPAD but does not imply sCPAD.
 
 Achieving ACER correctness is non-trivial.

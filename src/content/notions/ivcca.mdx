@@ -28,12 +28,12 @@ The IV-CCA security game proceeds as follows:
 
 1. The challenger generates $(pk, sk) \leftarrow \mathsf{KeyGen}(1^\lambda)$ and gives $pk$ to $\mathcal{A}$.
 2. **Phase 1 (pre-challenge).** $\mathcal{A}$ has access to a decryption oracle $\mathsf{Dec}(sk, \cdot)$.
-3. $\mathcal{A}$ outputs $(m_0, m_1)$, receives $c^* \leftarrow \mathsf{Enc}(pk, m_b)$.
+3. $\mathcal{A}$ outputs $(m_0, m_1)$. The challenger samples $b \xleftarrow{\textdollar} \{0,1\}$ and returns $c^* \leftarrow \mathsf{Enc}(pk, m_b)$.
 4. **Phase 2 (post-challenge).** $\mathcal{A}$ has access to a decryption oracle that, on input $(c, c_1, \ldots, c_K)$:
    - Computes $m \leftarrow \mathsf{Dec}(sk, c)$ and returns $\bot$ if $m = \bot$.
    - Returns $\top$ if $\mathsf{Verify}(c, c_1, \ldots, c_K) = \mathsf{False}$ or $c^* \in \{c_1, \ldots, c_K\}$.
    - Otherwise returns $m$.
-5. $\mathcal{A}$ outputs a guess $b'$.
+5. $\mathcal{A}$ outputs a guess $b'$ and wins if $b' = b$.
 
 The scheme is IV-CCA-secure if the advantage is negligible for all PPT adversaries.
 

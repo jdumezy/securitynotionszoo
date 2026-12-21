@@ -69,7 +69,7 @@ Non-falsifiable assumptions and idealized models are not automatically invalid, 
 **Game hopping** (also called game playing) is a proof technique systematized by [Bellare and Rogaway (2004)](https://eprint.iacr.org/2004/331) and [Shoup (2004)](https://eprint.iacr.org/2004/332) in which a proof proceeds through a sequence of games $G_0, G_1, \ldots, G_n$:
 
 - $G_0$ is the original security game.
-- $G_n$ is a trivial game in which the adversary's advantage is clearly $0$ (e.g., because its winning probability is exactly $1/2$ for an indistinguishability game).
+- $G_n$ is a game in which the adversary's advantage is easy to bound, often by $0$ (e.g., because its winning probability is exactly $1/2$ for an indistinguishability game) or by a negligible quantity.
 - Each consecutive pair $G_i, G_{i+1}$ differs by a single conceptual step, and the change in the adversary's advantage between consecutive games is bounded.
 
 By a triangle inequality argument:

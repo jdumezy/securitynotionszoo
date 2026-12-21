@@ -496,10 +496,10 @@ const quizJson = JSON.stringify(quizData).replace(/</g, "\\u003c");
           : "";
         return {
           kind: "autogen",
-          promptHTML: `<p>In what year was <strong>${esc(n.acronym)}</strong> introduced?</p>`,
+          promptHTML: `<p>In what year was the paper listed for <strong>${esc(n.acronym)}</strong> published?</p>`,
           choicesHTML: choices.map((c) => `<p>${c}</p>`),
           correct: choices.indexOf(String(year)),
-          explanationHTML: `<p>${esc(n.acronym)} was introduced in ${year}${esc(authors)}.</p>`,
+          explanationHTML: `<p>The paper listed for ${esc(n.acronym)} was published in ${year}${esc(authors)}.</p>`,
           relatedNotion: n.slug,
         };
       };

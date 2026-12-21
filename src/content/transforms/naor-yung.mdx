@@ -2,7 +2,7 @@
 name: "Naor-Yung double encryption"
 from: ["CPA"]
 to: "CCA1"
-assumption: "Single-theorem NIZK"
+assumption: "Perfectly correct IND-CPA PKE + single-theorem NIZK"
 category: "classical"
 paper:
   title: "Public-key cryptosystems provably secure against chosen ciphertext attacks"
@@ -12,7 +12,7 @@ paper:
 tags: ["pke", "nizk"]
 ---
 
-The Naor-Yung paradigm lifts an IND-CPA public-key encryption scheme to IND-CCA1 by publishing **two independent encryptions** of the same message under two separate public keys, together with a non-interactive zero-knowledge proof of plaintext equality.
+The Naor-Yung paradigm lifts a perfectly correct IND-CPA public-key encryption scheme to IND-CCA1 by publishing **two independent encryptions** of the same message under two separate public keys, together with a non-interactive zero-knowledge proof of plaintext equality.
 
 The proof certifies that both ciphertexts encrypt the same plaintext, so the simulator can answer accepted pre-challenge decryption queries by decrypting either copy. An ordinary NIZK for plaintext equality suffices for the original CCA1 construction.
 

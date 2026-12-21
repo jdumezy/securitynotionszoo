@@ -35,7 +35,7 @@ The game proceeds as follows:
 1. The challenger generates $(pk, sk) \leftarrow \mathsf{KeyGen}(1^\lambda)$ and gives $pk$ to $\mathcal{A}$.
 2. **Phase 1:** $\mathcal{A}$ has access to a decryption oracle, $\mathsf{GRigEnc}_{pk}$ (which returns rigged ciphertexts), and $\mathsf{GRigExtract}_{sk}$ (which checks if a ciphertext is derived from a rigged one).
 3. $\mathcal{A}$ outputs a plaintext $m^*$ and state $s$.
-4. **Challenge:** The challenger samples $b \xleftarrow{\textdollar} \{0,1\}$. If $b = 0$: $c^* \leftarrow \mathsf{Enc}_{pk}(m^*)$. If $b = 1$: $(c^*, S_i) \leftarrow \mathsf{RigEnc}_{pk}$.
+4. **Challenge:** The challenger samples $b \xleftarrow{\textdollar} \{0,1\}$. If $b = 0$: $c^* \leftarrow \mathsf{Enc}_{pk}(m^*)$. If $b = 1$: $(c^*, S^*) \leftarrow \mathsf{RigEnc}_{pk}$.
 5. **Phase 2:** $\mathcal{A}$ has access to $\mathsf{GRigEnc}_{pk}$, $\mathsf{GRigExtract}_{sk}$, and $\mathsf{RigDec}_{sk}$, where:
    - If $b = 0$: $\mathsf{RigDec}_{sk}(c) = \mathsf{Dec}_{sk}(c)$.
    - If $b = 1$: $\mathsf{RigDec}_{sk}(c) = T(m^*)$ if $\bot \neq T \leftarrow \mathsf{RigExtract}_{sk}(c, S^*)$, and $\mathsf{Dec}_{sk}(c)$ otherwise.
