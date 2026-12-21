@@ -2,11 +2,11 @@
 type: "multiple-choice"
 choices:
   - "The security parameter is too small"
-  - "Decryption of approximate ciphertexts leaks noise that depends on the exact sequence of queries, so adjacent hybrid games are not perfectly indistinguishable"
+  - "An evaluation can combine challenges from both sides of the hybrid switch, and the hybrid game must answer decryption requests that the single-challenge game of the reduction refuses"
   - "Approximate FHE has no single-challenge formulation"
   - "Hybrid arguments apply only to symmetric encryption"
 correct: 1
-explanation: "In approximate FHE (like CKKS), decryption produces plaintexts carrying query-dependent noise. Adjacent hybrids $H_i$ and $H_{i+1}$ differ in one ciphertext, and this difference leaks a distinguishable noise profile. The hybrid games are no longer perfectly indistinguishable, and the triangle inequality no longer gives a useful bound. This is exactly why the multi-challenge (LOR) variants of CPAD and vCCAD are strictly stronger than the single-challenge (FTG) variants."
+explanation: "In the hybrid $H_i$, the first $i$ challenges encrypt the left message and the rest the right message. The CPAD oracle decrypts an evaluated ciphertext only when its left and right recorded values agree. A reduction embeds one external challenge and encrypts the other challenges itself on a fixed side, so for an evaluation that mixes challenges from both sides of the switch, the values recorded by its single-challenge game can differ while those of the hybrid game agree. Its oracle then refuses a request the hybrid game must answer, and without the secret key the reduction cannot answer it. The triangle inequality still holds, but there is no reduction bounding each hybrid step. Brzuska et al. (CIC 2025) separate single and multi-challenge CPAD for additive homomorphic schemes in the general regime."
 relatedNotion: "cpad"
 tags: ["primer", "fhe", "proof-technique"]
 ---

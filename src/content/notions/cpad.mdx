@@ -61,10 +61,14 @@ For exact schemes where decryption errors occur, parameter choices must be caref
 ## Further Reading
 
 The CPAD notion was introduced by [Li and Micciancio (Eurocrypt 2021)](https://eprint.iacr.org/2020/1533).
-The paper also left open the question of whether single-challenge and multi-challenge CPAD are equivalent. [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) settled this by proving that multi-challenge CPAD is strictly stronger than single-challenge CPAD in the general (approximate) regime, i.e., $\mathsf{CPAD}^{SC} \prec \mathsf{CPAD}$.
-They further identified intermediate variants forming the following strict hierarchy in the general (approximate FHE) regime:
+The paper also left open the question of whether single-challenge and multi-challenge CPAD are equivalent.
+Multi-challenge CPAD implies single-challenge CPAD.
+[Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) prove the converse fails for additive homomorphic schemes in the general regime (Proposition 10).
+Their witness for FHE schemes (Proposition 11) is not $\mathsf{CPAD}^{SC}$-secure, since a single challenge request already breaks it, so whether $\mathsf{CPAD}^{SC} \prec \mathsf{CPAD}$ holds among FHE schemes is open.
+The same holds for their separation of $(q;\ell)$-CPAD from $(q;\ell+1)$-CPAD (Proposition 19), whose witness is broken with one challenge request, and which therefore remains open for $\ell \geq 2$ (Proposition 10 covers $\ell = 1$ for additive schemes).
+The variants form the following hierarchy in the general regime:
 
-$$\mathsf{CPAD}_1 \prec \mathsf{CPAD}_{1.5} \prec \mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC} \prec \mathsf{CPAD}$$
+$$\mathsf{CPAD}_1 \prec \mathsf{CPAD}_{1.5} \prec \mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC} \preceq \mathsf{CPAD}$$
 
 where:
 - **$\mathsf{CPAD}_1$** restricts the decryption oracle to close after the challenge (analogous to CCA1 vs CCA2).
@@ -72,7 +76,8 @@ where:
 - **$\mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC}$** is the single-challenge variant (one challenge request with $m_0 \neq m_1$).
 - **$\mathsf{CPAD}$** is the full multi-challenge (Left-or-Right) variant.
 
-All separations are strict [BCF+25, Propositions 4.1, 4.3–4.7]. A more permissive verification variant $\mathsf{CPAD}^+_{1.5}$ (which only refuses the challenge ciphertext itself, not all challenge-related ciphertexts) is also strictly stronger than $\mathsf{CPAD}_{1.5}$.
+The separations up to $\mathsf{CPAD}^{SC}$ are strict (Propositions 4.1 and 4.3 to 4.7 of [Renard's PhD thesis](https://theses.hal.science/tel-05421880v1/file/157007_RENARD_2025_archivage.pdf)).
+The last step is strict for additive schemes and open for FHE schemes. A more permissive verification variant $\mathsf{CPAD}^+_{1.5}$ (which only refuses the challenge ciphertext itself, not all challenge-related ciphertexts) is also strictly stronger than $\mathsf{CPAD}_{1.5}$.
 
 In the correct regime, all variants collapse: $\mathsf{CPAD}_1 \equiv \mathsf{CPAD}_2 \equiv \mathsf{CPAD}^{SC} \equiv \mathsf{CPAD}$ (all equivalent to CPA).
 

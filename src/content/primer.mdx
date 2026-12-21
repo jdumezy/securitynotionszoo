@@ -102,8 +102,9 @@ If $q$ is polynomial in $\lambda$ and the single-challenge advantage is negligib
 This is the standard argument establishing the equivalence of the single-challenge (Find-Then-Guess, FTG) and multi-challenge (Left-or-Right, LOR) formulations for standard CPA and CCA security.
 
 Notably, for some FHE-specific notions (such as CPAD and vCCAD in the approximate setting), this hybrid argument *fails*.
-The simulated games are not perfectly indistinguishable across hybrids because the decryption of approximate ciphertexts leaks varying amounts of noise depending on the exact queries.
-This is precisely why the multi-challenge variants of those notions are strictly stronger than their single-challenge counterparts.
+An evaluation request can combine challenge ciphertexts from both sides of the hybrid switch point, and the hybrid game must then answer decryption requests that the single-challenge game of the reduction refuses, so the reduction cannot simulate the hybrid game.
+Multi-challenge security still implies single-challenge security, and Brzuska et al. separate the two for additive homomorphic schemes in the general regime.
+Whether the separation holds among FHE schemes is open, since the FHE witnesses they propose are broken by a single challenge request.
 
 ## Circular Security
 

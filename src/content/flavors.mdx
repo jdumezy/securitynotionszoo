@@ -51,7 +51,9 @@ These are not separate security flavors, but rather two structurally distinct fo
 For CPA and CCA security of standard exact encryption, [Bellare, Desai, Jokipii, and Rogaway (1997)](https://web.cs.ucdavis.edu/~rogaway/papers/sym-enc.pdf) showed that FTG and LOR are polynomially equivalent.
 A standard hybrid argument proves that an adversary making $q$ queries to an LOR oracle can be reduced to an FTG adversary with its advantage degraded by a factor of $q$. 
 
-However, this equivalence does not hold universally. For IND-CPAD and IND-vCCAD security in the approximate FHE regime, [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) proved that the LOR (multi-challenge) variants are strictly stronger than the FTG (single-challenge) variants.
+However, this equivalence does not hold universally.
+For IND-CPAD and IND-vCCAD in the general regime, [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) prove that the LOR (multi-challenge) variants are strictly stronger than the FTG (single-challenge) variants for additive homomorphic schemes (Propositions 10 and 14).
+Their FHE witnesses (Propositions 11 and 15) are broken by a single challenge request, so the separation among FHE schemes is open.
 
 ### Further Reading
 

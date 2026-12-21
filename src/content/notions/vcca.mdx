@@ -52,7 +52,8 @@ In an FHE deployment, a decryption oracle naturally arises whenever the secret k
 The vCCA decryption oracle blocks exactly these queries.
 
 However, vCCA was originally defined and studied under the correctness assumption.
-In the correct regime (negligible decryption errors), vCCA and vCCAD are equivalent [BCF+25, Prop. 5.6]. In the general regime (approximate FHE), vCCAD is strictly stronger [BCF+25, Prop. 5.7].
+Under correctness and a well-formedness assumption on the adversary, vCCA and vCCAD coincide (Proposition 7 of ePrint 2024/812).
+In the general regime, vCCAD is strictly stronger (Proposition 8 of ePrint 2024/812).
 In the general regime where approximate FHE schemes are allowed, vCCA does not imply CPAD security - it only implies the weaker $\mathsf{CPAD}_1$ variant.
 Conversely, CPAD does not imply vCCA.
 This means that for approximate FHE deployments, vCCA alone may be insufficient: the decryption oracle leakage exploited by CPAD attacks is orthogonal to the malleability attacks that vCCA prevents.
