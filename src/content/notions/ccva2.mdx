@@ -22,7 +22,7 @@ CCVA2 sits strictly between CCVA1 and CCA2 in the indistinguishability hierarchy
 
 ## Formal Definition
 
-The IND-CCVA2 game is defined for a public-key encryption scheme $\Pi = (\mathsf{KeyGen}, \mathsf{Enc}, \mathsf{Dec})$ in which $\mathsf{Dec}$ returns $\bot$ on any ciphertext outside $\mathsf{Enc}_{pk}(\mathcal{M})$:
+The IND-CCVA2 game is defined for a public-key encryption scheme $\Pi = (\mathsf{KeyGen}, \mathsf{Enc}, \mathsf{Dec})$ where a ciphertext is valid if $\mathsf{Dec}$ does not return $\bot$ on it (for homomorphic schemes this includes evaluated ciphertexts):
 
 1. **Setup.** The challenger generates $(pk, sk) \leftarrow \mathsf{KeyGen}(1^\lambda)$ and gives $pk$ to $\mathcal{A}$.
 2. **Phase 1 (pre-challenge):** $\mathcal{A}$ has access to a *ciphertext verification oracle* $\mathcal{O}_V(\cdot)$ defined by
@@ -49,17 +49,17 @@ As with CCVA1, the notion is only meaningful when $\mathsf{Enc}_{pk}(\mathcal{M}
 
 The CCVA2 adversary is the classical *reaction* or *judge-oracle* attacker: someone who submits ciphertexts to a remote decryption endpoint and observes only accept/reject feedback, adaptively both before and after seeing the target. This is the natural abstraction of Bleichenbacher's attack, the Hall-Goldberg-Schneier reaction attacks, and the Joye-Quisquater-Yung attack on EPOC, all of which succeed with only a one-bit validity signal.
 
-In contrast to CCA2, which requires resistance against a full post-challenge decryption oracle, CCVA2 only demands resistance to a post-challenge validity check. This weaker requirement makes CCVA2 a useful stepping stone in the hierarchy: many schemes that fail CCA2 still satisfy CCVA2 (e.g. the Cramer-Shoup Lite scheme under DDH), and schemes whose ciphertext space already coincides with $\mathcal{C}$ satisfy CCVA2 as soon as they are CPA-secure.
+In contrast to CCA2, which requires resistance against a full post-challenge decryption oracle, CCVA2 only demands resistance to a post-challenge validity check. This weaker requirement makes CCVA2 a useful stepping stone in the hierarchy: many schemes that fail CCA2 still satisfy CCVA2 (e.g. the Cramer-Shoup Lite scheme under DDH), and schemes with publicly computable validity satisfy CCVA2 as soon as they are CPA-secure.
 
 The relationship with CCA1 motivates the CCA1.5 notion proposed by Das et al. CCA1 and CCVA2 are incomparable, and even their conjunction falls short of CCA1.5 (Das et al., Theorem 3).
 
 ## Achieving This Notion
 
-CCVA2 security is trivially implied by CCA2 (a decryption oracle subsumes a verification oracle in both phases) and by CCA1.5 (whose Phase 1 decryption oracle is strictly stronger than the CCVA2 Phase 1 verification oracle, and whose Phase 2 verification oracle coincides with that of CCVA2). It is therefore also implied by every notion stronger than CCA1.5 in the taxonomy, including vCCA and vCCAD.
+CCVA2 security is trivially implied by CCA2 (a decryption oracle subsumes a verification oracle in both phases) and by CCA1.5 (whose Phase 1 decryption oracle is strictly stronger than the CCVA2 Phase 1 verification oracle, and whose Phase 2 verification oracle coincides with that of CCVA2). In particular, vCCA implies CCVA2 in the correct regime via CCA1.5.
 
 For full-domain schemes ($\mathsf{Enc}_{pk}(\mathcal{M}) = \mathcal{C}$) such as plain ElGamal or Paillier, CCVA2 collapses to CPA and is achieved as soon as IND-CPA holds. Beyond full-domain schemes, the Cramer-Shoup Lite scheme is known to be IND-CCVA2 secure under the DDH assumption, and is used by Das et al. as a witness for $\mathsf{IND\text{-}CCA1.5} \not\Rightarrow \mathsf{IND\text{-}CCA2}$: Cramer-Shoup Lite is simultaneously IND-CCA1, IND-CCVA2, and IND-CCA1.5, but not IND-CCA2.
 
-In the FHE setting, a naive CCVA2 oracle would be dangerous: given a challenge ciphertext $c^*$, an adversary could homomorphically evaluate a function $f$ to obtain $c' = \mathsf{Eval}(f, c^*)$ whose validity depends on the underlying plaintext - for example via noise growth that triggers a decryption failure on one of the two challenge plaintexts but not on the other - and try to recover the challenge bit from the validity answer. Under the standard correctness assumption, however, $\mathsf{Dec}(c')$ is always non-$\bot$, so such an attack does not go through on a correctly-evaluated, noise-bounded scheme. In practice CCVA2 is therefore achievable for FHE via the same route as CCA1.5: any IND-vCCA-secure scheme is IND-CCVA2-secure under correctness, because CCA1.5 $\Rightarrow$ CCVA2 trivially and vCCA $\Rightarrow$ CCA1.5 (Manulis–Nguyen). CCA2 remains out of reach for homomorphic schemes - it is the *decryption* oracle, not the verification oracle, that is incompatible with homomorphic evaluation.
+In the FHE setting, a naive CCVA2 oracle would be dangerous: given a challenge ciphertext $c^*$, an adversary could homomorphically evaluate a function $f$ to obtain $c' = \mathsf{Eval}(f, c^*)$ whose validity depends on the underlying plaintext - for example via noise growth that triggers a decryption failure on one of the two challenge plaintexts but not on the other - and try to recover the challenge bit from the validity answer. For supported evaluations on honestly generated inputs, $\mathsf{Dec}(c')$ is non-$\bot$ except with the scheme's correctness error. In practice CCVA2 is therefore achievable for FHE via the same route as CCA1.5: any IND-vCCA-secure scheme is IND-CCVA2-secure under correctness, because CCA1.5 $\Rightarrow$ CCVA2 trivially and vCCA $\Rightarrow$ CCA1.5 (Manulis and Nguyen). CCA2 remains out of reach for homomorphic schemes - it is the *decryption* oracle, not the verification oracle, that is incompatible with homomorphic evaluation.
 
 ## Further Reading
 

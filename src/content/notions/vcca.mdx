@@ -1,8 +1,8 @@
 ---
 title: "Verifiable Chosen Ciphertext Attack"
 acronym: "vCCA"
-description: "CCA2 relaxation for FHE using a SNARK-based extractor to filter post-challenge decryption queries derived from the challenge ciphertext."
-tags: ["Filtered adaptive decryption oracle", "FHE-compatible", "SNARK-based"]
+description: "CCA2 relaxation for FHE using an extractor to filter post-challenge decryption queries derived from the challenge ciphertext."
+tags: ["Filtered adaptive decryption oracle", "FHE-compatible"]
 introduced_in:
   - title: "Fully Homomorphic Encryption beyond IND-CCA1 Security: Integrity through Verifiability"
     authors: ["Mark Manulis", "Jérôme Nguyen"]
@@ -12,7 +12,7 @@ implies: ["HCCA", "CCA1.5", "IV-CCA", "CCA1"]
 implied_by: ["vCCAD"]
 conditions:
   CCA1.5: "correct FHE"
-  HCCA: "same unary family"
+  HCCA: "same composition-closed unary family"
   IV-CCA: "correct, single hop"
 ---
 
@@ -24,8 +24,8 @@ The decryption function rejects any ciphertext that fails verification.
 
 The motivation arises from the fundamental tension between CCA2 security and homomorphic evaluation: CCA2 prevents any meaningful ciphertext transformation, which is exactly what FHE enables.
 Meanwhile, CCA1 does not provide post-challenge decryption access.
-vCCA occupies a middle ground: it grants the adversary a post-challenge decryption oracle (like CCA2), but this oracle rejects any ciphertext that is a byproduct of the challenge ciphertext - identified by means of a witness extractor derived from an underlying SNARK.
-This filters out exactly the queries that would allow trivial wins via homomorphic manipulation of the challenge, while still permitting decryption of unrelated ciphertexts.
+vCCA occupies a middle ground: it grants the adversary a post-challenge decryption oracle (like CCA2), but this oracle rejects any ciphertext that is a byproduct of the challenge ciphertext - identified by a sound witness extractor.
+The filter rejects every query whose extracted input list contains the challenge.
 
 Manulis and Nguyen proved that vCCA is strictly stronger than CCA1 and strictly weaker than CCA2.
 Their Definition 6 gives the implication to CCA1 directly because the pre-challenge decryption oracle is unrestricted.
@@ -33,7 +33,7 @@ Importantly, the single-challenge and multi-challenge variants of vCCA are equiv
 
 ## Formal Definition
 
-The vCCA security game assumes the encryption scheme is augmented with a PPT witness extractor $\mathsf{Extract}: \mathcal{C} \times \mathcal{X} \to (\mathcal{F}_H \cup \{\mathsf{id}\}) \times \mathcal{C}^*$ such that for an evaluated ciphertext $c = \mathsf{Eval}(f, c_1, \ldots, c_K)$, we have $\mathsf{Extract}(c) = (f, c_1, \ldots, c_K)$, and for a fresh ciphertext, $\mathsf{Extract}(c) = (\mathsf{id}, c)$.
+Manulis and Nguyen require a sound PPT extractor $\mathsf{Extract}$ for a supported function family, with optional auxiliary information excluding the decryption key. Its extracted inputs are fresh, and applying the extracted function to their decryptions matches the queried decryption up to indistinguishability. In the formulation of Brzuska et al. used below, extraction returns $(f, c_1, \ldots, c_K)$ for evaluated ciphertexts and $(\mathsf{id}, c)$ for fresh ciphertexts.
 
 The game proceeds as a standard CCA2 game with two decryption phases:
 

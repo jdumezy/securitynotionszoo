@@ -2,7 +2,7 @@
 title: "Verifiable Chosen Ciphertext Attack with Decryption"
 acronym: "vCCAD"
 description: "Strengthens vCCA to cover approximate FHE by combining semantic malleability filtering with CPAD-style noise-leakage protection."
-tags: ["Filtered adaptive decryption oracle", "FHE-compatible", "SNARK-based", "Noise Probing"]
+tags: ["Filtered adaptive decryption oracle", "FHE-compatible", "Noise Probing"]
 introduced_in:
   - title: "Relations among new CCA security notions for approximate FHE"
     authors: ["Chris Brzuska", "Sébastien Canard", "Caroline Fontaine", "Duong Hieu Phan", "David Pointcheval", "Marc Renard", "Renaud Sirdey"]
@@ -21,9 +21,9 @@ While vCCA was defined and studied by Manulis and Nguyen only under the correctn
 
 The key insight is that vCCA's post-challenge decryption oracle filters ciphertexts based on whether the challenge ciphertext appears among their extracted inputs (a syntactic check).
 vCCAD instead uses a semantic check: it filters ciphertexts based on whether the left and right plaintext evaluations (corresponding to the two challenge messages) differ.
-A ciphertext derived from the challenge is accepted by the vCCAD oracle if the homomorphic function evaluated on it produces the same result regardless of which challenge message was encrypted - meaning the decryption result cannot help the adversary distinguish.
+A ciphertext derived from the challenge is accepted by the vCCAD oracle if the two ideal evaluations agree, including when both are bottom. Actual decryption can still leak information, which vCCAD security must rule out.
 
-This semantic filtering is strictly more permissive than vCCA's syntactic filtering (every ciphertext accepted by vCCA is also accepted by vCCAD, but not vice versa), making vCCAD a seemingly weaker game.
+For the same challenge history, vCCAD's semantic filter admits every query allowed by vCCA's syntactic filter and can also admit some challenge-dependent queries.
 Yet because vCCAD also inherits CPAD-style tracking of left and right messages across all oracle queries, it captures both the malleability attacks that vCCA prevents and the noise-leakage attacks that CPAD prevents.
 
 Brzuska et al. describe vCCAD as the strongest CCA security notion known so far to be achievable by FHE in the general regime.
@@ -53,7 +53,7 @@ The scheme is vCCAD-secure if the adversary's advantage is negligible for all PP
 
 ## Attacks & Relevance
 
-Like vCCA, vCCAD prevents malleability-based attacks where an adversary homomorphically transforms the challenge ciphertext and submits the result for decryption.
+vCCAD rejects challenge-derived ciphertexts whose extracted left and right evaluations differ.
 Like CPAD, it also prevents noise-leakage attacks where the adversary exploits decryptions of legitimately derived ciphertexts to recover secret key material from approximate decryption errors.
 
 The separation results established by Brzuska et al. show that neither vCCA nor CPAD alone is sufficient in the approximate FHE setting.
@@ -67,7 +67,7 @@ Their witness for FHE schemes (Proposition 15) is not $\mathsf{vCCAD}^{SC}$-secu
 
 Brzuska et al. showed that several of the construction blueprints from Manulis and Nguyen can be adapted to achieve vCCAD security, provided the underlying FHE is CPAD-secure (or sCPAD-secure in the public-key case) rather than merely CPA-secure.
 The Encrypt-then-Sign blueprint (private key) achieves vCCAD from a CPAD-secure FHE, a SUF-CMA signature scheme, and a straightline-extractable SNARK.
-The lighter Encrypt-then-MAC variant can be upgraded in the same way in the private-key setting, with the same compactness and input-privacy tradeoff as in the original vCCA construction.
+Appendix C describes the lighter private-key Encrypt-then-MAC variant, with the same compactness and input-privacy tradeoff as in the original vCCA construction.
 The CCA2-Companion-Ciphertext blueprint (public key, designated verifier) achieves vCCAD from an sCPAD-secure FHE, a CCA2-secure companion scheme, and a straightline-extractable SNARK.
 
 For the public-key, public-verifier setting, the Naor-Yung-based blueprint from Manulis and Nguyen cannot be used when perfect correctness does not hold.
@@ -77,6 +77,6 @@ Brzuska et al. therefore proposed a new Encrypt-then-Prove blueprint that replac
 
 The vCCAD notion was introduced in [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812).
 For the underlying vCCA framework, see [Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202).
-The Strong CPAD notion required by the public-key constructions was introduced by [Bernard, Joye, Smart, and Walter (Eurocrypt 2025)](https://eprint.iacr.org/2024/1718).
+The Strong CPAD notion used in the public-key construction proofs was introduced by [Bernard, Joye, Smart, and Walter (Eurocrypt 2025)](https://eprint.iacr.org/2024/1718).
 For practical instantiation prospects, [Ganesh, Nitulescu, and Soria-Vazquez (Journal of Cryptology 2023)](https://eprint.iacr.org/2021/322) provide SNARKs for ring arithmetic that could serve as the proof component.
 The paper also discusses connections to the application-aware security paradigm of [Alexandru, Al Badawi, Micciancio, and Polyakov (CIC 2026)](https://eprint.iacr.org/2024/203), suggesting future work on relativized variants $\mathcal{F}_C$-vCCAD restricted to specific function classes.

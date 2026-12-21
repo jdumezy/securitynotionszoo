@@ -2,7 +2,7 @@
 title: "Homomorphic Chosen Ciphertext Attack"
 acronym: "HCCA"
 description: "CCA notion for univariate homomorphic schemes using a rigged-ciphertext game structure instead of two-plaintext challenges; generalizes IND-CCA, gCCA, and RCCA."
-tags: ["Filtered adaptive decryption oracle", "FHE-compatible", "Univariate only"]
+tags: ["Filtered adaptive decryption oracle", "Univariate only"]
 introduced_in:
   - title: "Homomorphic Encryption with CCA Security"
     authors: ["Manoj Prabhakaran", "Mike Rosulek"]
@@ -16,11 +16,11 @@ implied_by: ["vCCA"]
 
 Homomorphic CCA (HCCA) security, introduced by Prabhakaran and Rosulek, is a security notion for homomorphic schemes that only allow evaluation of **univariate** (single-ciphertext-input) functions, drawn from a transformation set $\mathcal{T}$. Unlike all other notions in this zoo, the challenge in the HCCA game consists of a *single* plaintext $m^*$ (not a pair), and the adversary distinguishes between a normal encryption of $m^*$ and a "rigged" ciphertext.
 
-The game uses auxiliary procedures - RigEnc, RigExtract, and RigDec - to manage the distinction. A rigged ciphertext looks like a normal encryption but is constructed so that applying a homomorphic transformation $T \in \mathcal{T}$ to it yields a ciphertext that decrypts normally in the real world ($b=0$) or to $T(m^*)$ in the rigged world ($b=1$), recovered via RigExtract. The adversary's task is to determine which world it is in.
+The game uses auxiliary procedures - RigEnc, RigExtract, and RigDec - to manage the distinction. RigEnc generates the rigged challenge independently of $m^*$. The oracle decrypts normally in the real world ($b=0$) and returns $T(m^*)$ in the rigged world ($b=1$) for a derivative identified by RigExtract. The adversary's task is to determine which world it is in.
 
 A central result of Prabhakaran and Rosulek (Theorem 1 of the paper) is that HCCA **generalizes** CCA2, gCCA, and RCCA. All three specializations use identity as the sole allowed transformation and impose different restrictions on $\mathsf{RigEnc}$ and $\mathsf{RigExtract}$. Their extraction tests use ciphertext equality for CCA2, a public decryption-respecting equivalence relation for gCCA, and plaintext equality for RCCA. More general choices of $\mathcal{T}$ allow non-trivial transformations while ruling out other malleability.
 
-HCCA is historically significant as one of the first attempts to define CCA-type security for homomorphic schemes, predating the SNARK-based vCCA approach by over a decade. Section 6 of the paper extends the definitions to **binary** (two-ciphertext-input) homomorphic operations and proves a negative result (Theorem 5): the natural generalisation of HCCA to binary operations is unachievable for a large class of useful homomorphisms. As a result, the HCCA framework as stated is limited to univariate evaluation, and this restriction is fundamental rather than cosmetic.
+HCCA is historically significant as one of the first attempts to define CCA-type security for homomorphic schemes, predating vCCA by over a decade. Section 6 of the paper extends the definitions to **binary** (two-ciphertext-input) homomorphic operations and rules out a compact realization of the binary UC posting functionality when the allowed transformations include a quasigroup operation (Theorem 5).
 
 ## Formal Definition
 
@@ -48,14 +48,14 @@ Restricting the HCCA experiment to pre-challenge decryption gives CCA1 by a hybr
 
 HCCA prevents attacks where the adversary homomorphically transforms the challenge ciphertext and submits the result for decryption. In the rigged world ($b = 1$), such queries return the "expected" value $T(m^*)$ rather than the actual decryption, preventing information leakage through homomorphic manipulation.
 
-The limitation to univariate evaluation means HCCA cannot model modern FHE settings where functions take multiple ciphertext inputs. This restriction is fundamental to the game structure: Theorem 5 of the paper shows that the natural generalization of HCCA to binary homomorphic operations is unachievable for a large class of useful homomorphisms, so the rigged-ciphertext approach does not straightforwardly extend.
+The limitation to univariate evaluation means HCCA cannot model modern FHE settings where functions take multiple ciphertext inputs. Section 6 leaves the general multi-input HCCA game open.
 
 ## Achieving This Notion
 
-Prabhakaran and Rosulek gave an explicit construction of an HCCA-secure scheme under the standard **Decisional Diffie-Hellman (DDH)** assumption. The construction is a careful generalization of the rerandomizable RCCA-secure scheme of Prabhakaran and Rosulek (TCC 2007) and supports the group operation, as well as several related operations, as its homomorphic feature. Notably, the construction does not require SNARKs or any other non-standard machinery, in contrast to later FHE-oriented notions such as vCCA.
+Prabhakaran and Rosulek gave an explicit construction of an HCCA-secure scheme under the **Decisional Diffie-Hellman (DDH)** assumption in two related cyclic groups. The construction is a careful generalization of the rerandomizable RCCA-secure scheme of Prabhakaran and Rosulek (TCC 2007) and supports unary translations by specified group elements. Notably, the construction does not require SNARKs or any other non-standard machinery, in contrast to later FHE-oriented notions such as vCCA.
 
 ## Further Reading
 
 The HCCA notion was introduced by [Prabhakaran and Rosulek (ICALP 2008)](https://link.springer.com/chapter/10.1007/978-3-540-70583-3_54).
 For a comparison with the vCCA approach, see [Manulis and Nguyen (Eurocrypt 2024)](https://eprint.iacr.org/2024/202).
-For HCCA's place in the wider FHE security landscape, including its position as a notion implied by vCCA, see [Renard (PhD thesis, 2025)](https://theses.hal.science/tel-05421880v1/file/157007_RENARD_2025_archivage.pdf), §2.3.3 and Fig. 2.10.
+For HCCA's place in the wider FHE security landscape, including its implication from vCCA for the same composition-closed unary family, see [Renard (PhD thesis, 2025)](https://theses.hal.science/tel-05421880v1/file/157007_RENARD_2025_archivage.pdf), Section 2.3.3 and Fig. 2.10.

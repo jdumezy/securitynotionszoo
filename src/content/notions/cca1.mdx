@@ -45,7 +45,7 @@ The scheme is IND-CCA1 secure if this advantage is negligible for all PPT advers
 ## Attacks & Relevance
 
 CCA1 security protects against adversaries who can temporarily exploit decryption capabilities to learn structural information about the scheme before attempting to break a target ciphertext.
-This covers scenarios such as an attacker with temporary access to a decryption key or device, an insider who loses access privileges before the sensitive message is transmitted, or an adversary who can exploit decryption-related side channels during a setup phase.
+This covers temporary access to a decryption interface before the target ciphertext is available, with feedback limited to the specified oracle.
 
 In the FHE context, CCA1 is a natural security target for schemes deployed in settings where the adversary may have had prior access to decryption capabilities.
 

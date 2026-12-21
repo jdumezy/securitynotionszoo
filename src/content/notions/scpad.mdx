@@ -62,11 +62,11 @@ In contrast, IND-CPA security combined with ordinary statistical correctness suf
 Achieving ACER correctness is non-trivial.
 A naive approach of hashing the input randomness through a random oracle to force uniform encryption randomness does not work, because an adversary can use rejection sampling to bias the noise (e.g., selecting ciphertexts whose noise terms all share the same sign, amplifying the failure probability after addition).
 
-The paper gives a sufficient condition: if a statistically correct scheme has **re-randomizable ciphertexts** and fresh ciphertexts are perfectly correct, then re-randomizing each input ciphertext before evaluation yields ACER correctness.
-Concretely, the evaluation algorithm is modified to $\mathsf{Eval}'_{ek}(g, c_1, \ldots, c_\ell) = \mathsf{Eval}_{ek}(g, \mathsf{re\text{-}rand}(c_1), \ldots, \mathsf{re\text{-}rand}(c_\ell))$, where $\mathsf{re\text{-}rand}$ produces a distribution statistically close to a fresh encryption.
+The paper gives a sufficient condition: if a statistically correct public-key scheme has **re-randomizable fresh ciphertexts** that decrypt perfectly for every choice of encryption coins, then re-randomizing each fresh input before evaluation yields ACER correctness.
+Concretely, the evaluation algorithm is modified to $\mathsf{Eval}'_{ek}(g, c_1, \ldots, c_\ell) = \mathsf{Eval}_{ek}(g, \mathsf{re\text{-}rand}(c_1), \ldots, \mathsf{re\text{-}rand}(c_\ell))$, where $\mathsf{re\text{-}rand}$ maps every chosen-coin fresh ciphertext to a distribution statistically close to fresh encryption.
 Combining this with an IND-CPA-secure scheme immediately yields sCPAD security.
 
-For **TFHE** specifically, re-randomization can be performed by adding an encryption of zero (using the public key), and the paper shows that their new modulus-switching techniques - the probabilistic and exact drift defenses - enable TFHE parameter sets originally designed for IND-CPA security to achieve sCPAD security with negligible overhead.
+For **TFHE** specifically, re-randomization can be performed by adding an encryption of zero (using the public key), and the paper analyzes sCPAD under perfect fresh correctness and negligible worst-case evaluation error, reporting small overhead for the probabilistic drift defense on selected parameter sets.
 
 ## Further Reading
 

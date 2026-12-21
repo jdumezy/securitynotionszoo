@@ -2,12 +2,12 @@
 type: "multiple-choice"
 choices:
   - "Because bootstrapping is too slow without it"
-  - "Because practical evaluation keys (bootstrapping, relinearization, Galois) contain encryptions of secret-key material under the same public key"
+  - "Because the published evaluation keys include a cycle of secret-key encryptions"
   - "Because lattice-based schemes cannot be proved secure in the standard model"
   - "Because the adversary always recovers the key in FHE"
 correct: 1
-explanation: "Mainstream FHE schemes (BFV, BGV, CKKS, TFHE) must publish evaluation keys that encrypt the secret key (or $sk \\otimes sk$, or Galois automorphisms of $sk$) under its own public key. Standard IND-CPA says nothing about the security of such key-dependent encryptions, so circular security is an extra assumption required for practical FHE. No unconditional proof reduces it to standard lattice assumptions like LWE. It is taken as a heuristic."
+explanation: "A cyclic FHE construction publishes secret-key encryptions whose security must be covered by its proof. Acyclic leveled FHE can use a chain of distinct keys."
 tags: ["primer", "fhe"]
 ---
 
-Why is **circular security** (a special case of key-dependent message security) considered a mandatory assumption for practical FHE schemes?
+Why is **circular security** (a special case of key-dependent message security) needed when an FHE construction publishes cyclic evaluation keys?

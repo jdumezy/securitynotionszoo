@@ -2,7 +2,7 @@
 name: "Encrypt-then-MAC"
 from: ["CPAD"]
 to: "vCCAD"
-assumption: "CPAD-secure FHE + SUF-CMA MAC + straightline-extractable SNARK"
+assumption: "Public-key CPAD-secure FHE with deterministic Eval + SUF-CMA MAC + straightline-extractable SNARK"
 category: "private-key"
 paper:
   title: "Relations among new CCA security notions for approximate FHE"
@@ -12,6 +12,6 @@ paper:
 tags: ["mac", "verifiable-fhe"]
 ---
 
-Brzuska et al. note that the lighter private-key **Encrypt-then-MAC** variant extends to the approximate setting in the same way as Encrypt-then-Sign: start from a **CPAD-secure** FHE scheme, authenticate every fresh ciphertext with a MAC, and attach a SNARK for correct homomorphic evaluation. Because the evaluation proof need not certify the MACs itself, the evaluated ciphertext also carries its input ciphertexts so decryption can verify their tags directly.
+Brzuska et al. describe a lighter private-key **Encrypt-then-MAC** variant in Appendix C, with the security reduction given for Encrypt-then-Sign: start from a **CPAD-secure** FHE scheme, authenticate every fresh ciphertext with a MAC, and attach a SNARK for correct homomorphic evaluation. Because the evaluation proof need not certify the MACs itself, the evaluated ciphertext also carries its input ciphertexts so decryption can verify their tags directly.
 
-This yields a **vCCAD** construction with the same tradeoff as the original vCCA blueprint: cheaper symmetric authentication, but no compactness and no input privacy. The security upgrade relies on CPAD at the base layer and on straightline extraction for the evaluation SNARK.
+The proposed **vCCAD** blueprint keeps the original tradeoff of cheaper symmetric authentication at the cost of compactness and input privacy. The blueprint uses CPAD at the base layer and straightline extraction for the evaluation SNARK.

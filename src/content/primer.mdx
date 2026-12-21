@@ -22,9 +22,9 @@ $$
 \forall c > 0,\ \exists N,\ \forall \lambda > N : \varepsilon(\lambda) < \lambda^{-c}.
 $$
 
-Intuitively, a negligible quantity is so small that multiplying it by any polynomial in $\lambda$ still gives something that goes to zero. This means even if the adversary repeats its attack polynomially many times, its cumulative success probability remains negligible. Typical examples of negligible functions are $2^{-\lambda}$ and $\lambda^{-\log \lambda}$.
+Intuitively, a negligible quantity is so small that multiplying it by any polynomial in $\lambda$ still gives something that goes to zero. This means a polynomial number of trials with negligible per-trial success still has negligible probability of any success. Typical examples of negligible functions are $2^{-\lambda}$ and $\lambda^{-\log \lambda}$.
 
-A function that is *not* negligible is called **non-negligible**. For example, $\lambda^{-3}$ is non-negligible: a scheme that can be broken with probability $\lambda^{-3}$ is considered insecure, because an attacker repeating the attack $\lambda^4$ times would succeed with overwhelming probability.
+A function that is *not* negligible is called **non-negligible**. For example, $\lambda^{-3}$ is non-negligible: a scheme that can be broken with probability $\lambda^{-3}$ is considered insecure, because an attacker independently repeating the full experiment $\lambda^4$ times would succeed with overwhelming probability.
 
 ## Game-Based Security Definitions
 
@@ -51,15 +51,15 @@ A **reduction** is the primary tool for proving security. To show that scheme $\
 2. simulates the security game for $\Pi$ toward $\mathcal{A}$,
 3. uses $\mathcal{A}$'s output to solve the $\mathsf{A}$ instance.
 
-If $\mathcal{A}$ breaks $\Pi$ with non-negligible advantage, then $\mathcal{B}$ solves $\mathsf{A}$ with non-negligible probability - contradicting the assumption that $\mathsf{A}$ is hard. Therefore, no PPT adversary can break $\Pi$ with non-negligible advantage.
+If $\mathcal{A}$ breaks $\Pi$ with non-negligible advantage, then $\mathcal{B}$ obtains non-negligible success for a search problem or non-negligible distinguishing advantage for a decision problem, contradicting $\mathsf{A}$. Therefore, no PPT adversary can break $\Pi$ with non-negligible advantage.
 
-The quality of a reduction is measured by how much it degrades the advantage: if $\mathcal{A}$ wins with advantage $\varepsilon$, does $\mathcal{B}$ solve $\mathsf{A}$ with advantage $\varepsilon$, or only $\varepsilon / q$ where $q$ is the number of queries? **Tight reductions** (where the loss factor is constant) are preferred because they allow smaller security parameters without sacrificing concrete security.
+The quality of a reduction is measured by how much it degrades the advantage: if $\mathcal{A}$ wins with advantage $\varepsilon$, does $\mathcal{B}$ solve $\mathsf{A}$ with advantage $\varepsilon$, or only $\varepsilon / q$ where $q$ is the number of queries? **Tight reductions** (with little loss in advantage or computational resources) are preferred because they allow smaller security parameters without sacrificing concrete security.
 
 ## Falsifiable and Non-Falsifiable Assumptions
 
 A reduction is only as meaningful as the assumption it reduces to. In the sense of [Naor (2003)](https://doi.org/10.1007/978-3-540-45146-4_6), an assumption is **falsifiable** if a claimed break can be demonstrated in an efficient challenge experiment: the challenger runs in polynomial time and can check whether the adversary has won. Standard search assumptions, decisional assumptions, and game-based notions such as IND-CPA or EUF-CMA fit this pattern.
 
-A **non-falsifiable** assumption is not captured by such an efficiently checkable game. Typical examples include **knowledge assumptions**, which assert that an adversary that outputs some value must “know” a corresponding witness, and proofs in idealized models such as the random oracle, ideal cipher, or generic group model.
+A **non-falsifiable** assumption is not captured by such an efficiently checkable game. Typical examples are **knowledge assumptions**, which assert that an adversary that outputs some value must "know" a corresponding witness. Proofs in idealized models such as the random oracle, ideal cipher, or generic group model are a separate kind of heuristic.
 
 Plaintext awareness should be classified carefully. Some formulations behave like knowledge assumptions, because they posit an extractor for the plaintext “known” by the ciphertext creator. Other formulations, such as the PA0/PA1/PA2 notions of Bellare and Palacio, are better viewed as strong security notions for public-key encryption rather than assumptions in their own right.
 
@@ -78,7 +78,7 @@ $$
 \mathsf{Adv}^{G_0}_\mathcal{A} \leq \sum_{i=0}^{n-1} \left| \mathsf{Adv}^{G_i}_\mathcal{A} - \mathsf{Adv}^{G_{i+1}}_\mathcal{A} \right| + \mathsf{Adv}^{G_n}_\mathcal{A}.
 $$
 
-Each hop is justified either by arguing the games are perfectly indistinguishable (so the adversary cannot tell the difference and has identical advantage), or by a reduction showing that distinguishing the two games would solve a hard problem.
+Each hop can be justified by perfect indistinguishability, a statistical bound on the gap, or a reduction to a hard problem.
 
 ## Hybrid Arguments
 
@@ -113,13 +113,13 @@ Standard security definitions (like IND-CPA) guarantee that ciphertexts hide the
 
 Formally, an $\ell$-cycle arises when there exist key pairs $(pk_1, sk_1), \ldots, (pk_\ell, sk_\ell)$ such that $sk_i$ is encrypted under $pk_{i+1}$ (with indices wrapping around modulo $\ell$). The most critical case in FHE is a 1-cycle, where $sk$ is encrypted under its own $pk$.
 
-Circular security assumptions are ubiquitous and mandatory in FHE because fundamental homomorphic operations require publishing evaluation keys that consist of encrypted secret-key material:
+Circular security becomes relevant when FHE evaluation keys form a cycle of secret-key encryptions.
 
-- **Bootstrapping:** The operation that refreshes a noisy ciphertext to evaluate circuits of arbitrary depth. A bootstrapping key contains encryptions of the secret key bits under the same public key.
+- **Bootstrapping:** The operation that refreshes a noisy ciphertext to evaluate circuits of arbitrary depth. A bootstrapping key contains encryptions of secret-key bits, which can be under the same key in a circular construction.
 - **Relinearization:** Used after homomorphic multiplication to reduce the expanded ciphertext back to its original dimension. Relinearization keys encrypt the tensor product of the secret key with itself ($sk \otimes sk$).
 - **Rotation (Galois) keys:** Used in schemes like BGV, BFV, and CKKS to perform cyclic permutations on plaintext slots. These keys encrypt a Galois automorphism applied to the secret key.
 
-Without circular security, standard IND-CPA proofs provide absolutely *no guarantees* once these evaluation keys are published.
+Acyclic leveled constructions can use a chain of distinct keys, while cyclic constructions need security for the published key-dependent encryptions.
 Circular security is a strictly stronger assumption than standard CPA security: [Black, Rogaway, and Shrimpton (2002)](https://eprint.iacr.org/2002/100) and subsequent works demonstrated artificial encryption schemes that are provably CPA-secure but trivially leak the secret key if it is encrypted under itself.
 In practice, mainstream FHE schemes (BFV, BGV, CKKS, TFHE) are heuristically believed to be circularly secure, but no unconditional proof exists reducing this property to standard lattice assumptions like LWE.
 

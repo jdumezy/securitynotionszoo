@@ -48,7 +48,7 @@ The scheme is IND-CCA2 secure if this advantage is negligible for all PPT advers
 CCA2 security prevents an adversary from exploiting the malleability of ciphertexts.
 Classic attacks thwarted by CCA2 include [Bleichenbacher's attack on RSA PKCS#1 v1.5](https://link.springer.com/chapter/10.1007/BFb0055716), where an adversary multiplies a target ciphertext by known values and uses a decryption oracle (via error messages) to gradually recover the plaintext, as well as padding oracle attacks more generally.
 For standard (non-homomorphic) encryption, CCA2 is the expected security level in practice.
-It is required for secure key transport, hybrid encryption, and any setting where ciphertexts travel over channels controlled by an adversary.
+It suffices for applications such as key transport and hybrid encryption.
 
 For FHE, this fundamental incompatibility has driven research into relaxed CCA-type notions that accommodate homomorphic evaluation (such as CCA1, funcCPA, CPAD, or vCCA).
 

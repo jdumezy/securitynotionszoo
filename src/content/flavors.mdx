@@ -7,7 +7,7 @@ Understanding these distinctions matters because equivalences that hold between 
 ### Indistinguishability (IND)
 
 Indistinguishability is the most common formulation.
-The adversary chooses two messages $m_0, m_1$ and receives an encryption of one of them, chosen at random.
+The adversary chooses two equal-length messages $m_0, m_1$ and receives an encryption of one of them, chosen at random.
 It must guess which one was encrypted.
 A scheme is IND-secure (under a given attack model) if no efficient adversary has a non-negligible advantage (i.e., its winning probability is not significantly greater than $1/2$).
 This is the flavor used throughout this zoo unless stated otherwise, and the IND prefix is generally omitted.
@@ -15,14 +15,14 @@ This is the flavor used throughout this zoo unless stated otherwise, and the IND
 ### Semantic Security (SS)
 
 Semantic security, introduced by Goldwasser and Micali, captures the intuition that the ciphertext reveals no partial information about the plaintext.
-Formally, anything an adversary can compute about the plaintext given the ciphertext, it could also compute without the ciphertext.
+Informally, anything an efficient adversary can compute about the plaintext given the ciphertext, a simulator could also compute without it.
 For standard public-key encryption, semantic security is equivalent to IND-CPA.
 Goldwasser and Micali (1984, Theorem 5.2) proved that polynomial security implies semantic security.
 Watanabe, Shikata, and Imai (2003, Theorem 4) explicitly prove the equivalence.
 
 ### Non-Malleability (NM)
 
-Non-malleability requires that an adversary, given a challenge ciphertext, cannot produce a *related* ciphertext, one whose plaintext bears a meaningful relation to the challenge plaintext.
+Non-malleability requires that an adversary given the challenge ciphertext be no better than one without it at producing a new ciphertext whose plaintext is related to the challenge plaintext.
 
 In the context of FHE, non-malleability is a critical distinguishing factor.
 Because FHE schemes are explicitly designed to allow computation on encrypted data, they are **inherently malleable**.
@@ -38,19 +38,19 @@ KR variants are occasionally relevant when analyzing the practical impact of att
 
 ### One-Wayness (OW)
 
-One-wayness requires that given a ciphertext, the adversary cannot recover the entire plaintext.
-This is stronger than KR but weaker than IND.
+One-wayness requires that, given the ciphertext of a random plaintext, the adversary cannot recover the entire plaintext.
+For large message spaces it is stronger than KR but weaker than IND.
 For deterministic encryption or schemes with small message spaces, OW and IND can differ substantially.
 
 ### Left-or-Right (LOR) vs Find-Then-Guess (FTG)
 
 These are not separate security flavors, but rather two structurally distinct formulations of the indistinguishability game that characterize how the adversary interacts with the challenge:
 
-- **Find-Then-Guess (FTG):** Also known as the single-challenge formulation. The game has two distinct phases. In the "Find" phase, the adversary receives the public key and outputs a single pair of messages $(m_0, m_1)$. It then receives a challenge ciphertext encrypting $m_b$ for a random hidden bit $b$. In the "Guess" phase, it outputs its guess for $b$.
-- **Left-or-Right (LOR):** Also known as the multi-challenge formulation. The adversary is given access to a challenge oracle $\mathcal{O}_{\text{LOR}}(\cdot, \cdot, b)$ initialized with a random hidden bit $b$. The adversary can query this oracle polynomially many times with arbitrary pairs $(m_{j,0}, m_{j,1})$, and each time receives an encryption of $m_{j,b}$.
+- **Find-Then-Guess (FTG):** Also known as the single-challenge formulation. The game has two distinct phases. In the "Find" phase, the adversary receives the public key and outputs a single pair of equal-length messages $(m_0, m_1)$. It then receives a challenge ciphertext encrypting $m_b$ for a random hidden bit $b$. In the "Guess" phase, it outputs its guess for $b$.
+- **Left-or-Right (LOR):** Also known as the multi-challenge formulation. The adversary is given access to a challenge oracle $\mathcal{O}_{\text{LOR}}(\cdot, \cdot, b)$ initialized with a random hidden bit $b$. The adversary can query this oracle polynomially many times with pairs of equal-length messages $(m_{j,0}, m_{j,1})$, and each time receives an encryption of $m_{j,b}$.
 
-For CPA and CCA security of standard exact encryption, [Bellare, Desai, Jokipii, and Rogaway (1997)](https://web.cs.ucdavis.edu/~rogaway/papers/sym-enc.pdf) showed that FTG and LOR are polynomially equivalent.
-A standard hybrid argument proves that an adversary making $q$ queries to an LOR oracle can be reduced to an FTG adversary with its advantage degraded by a factor of $q$. 
+For symmetric-key CPA and adaptive CCA security, [Bellare, Desai, Jokipii, and Rogaway (1997)](https://web.cs.ucdavis.edu/~rogaway/papers/sym-enc.pdf) showed that FTG and LOR are polynomially equivalent.
+For standard public-key CPA and CCA2 with matching oracle restrictions, a hybrid argument proves that an adversary making $q$ queries to an LOR oracle can be reduced to an FTG adversary with its advantage degraded by a factor of $q$.
 
 However, this equivalence does not hold universally.
 For IND-CPAD and IND-vCCAD in the general regime, [Brzuska et al. (CIC 2025)](https://eprint.iacr.org/2024/812) prove that the LOR (multi-challenge) variants are strictly stronger than the FTG (single-challenge) variants for additive homomorphic schemes (Propositions 10 and 14).

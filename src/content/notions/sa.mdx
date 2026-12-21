@@ -14,7 +14,7 @@ implied_by: ["vCCAD"]
 
 ## Overview
 
-Semi-Active (SA) security, introduced by Walter, is an FHE security notion tailored to deployments in which the client (secret-key holder) keeps full control over which inputs are encrypted and which function the server is asked to evaluate. In such a client-server application, the client already knows the input ciphertexts and the function it wants executed, so it is in a position to check any ciphertext returned by the server against those inputs. SA formalises this "the client has state" setting, and Walter uses it to pin down exactly what extra privacy the client gains by pairing an IND-CPA FHE with a SNARG that proves correct evaluation. Walter's paper focuses on the symmetric-key case because it simplifies the discussion, but the game itself works identically in the public-key and private-key settings -- only whether the evaluation key is revealed to the adversary changes.
+Semi-Active (SA) security, introduced by Walter, is an FHE security notion tailored to deployments in which the client (secret-key holder) keeps full control over which inputs are encrypted and which function the server is asked to evaluate. In such a client-server application, the client already knows the input ciphertexts and the function it wants executed, so it is in a position to check any ciphertext returned by the server against those inputs. SA formalises this "the client has state" setting, and Walter uses it to pin down exactly what extra privacy the client gains by pairing an IND-CPA FHE with a SNARG that proves correct evaluation. Walter defines the game for symmetric FHE with a public evaluation key.
 
 Compared to CPAD, the SA decryption oracle accepts **externally computed** ciphertexts: the adversary submits a ciphertext $c$ alongside a function $f$ and a list of indices into the encryption state, and the game decrypts $c$ provided the claimed computation does not itself reveal the challenge bit. The motivation is that in an FHE+SNARG application, the server returns an arbitrary ciphertext and the SNARG pins down how it was allegedly derived; SA models that pin-down as a constraint checked inside the decryption oracle. Unlike vCCA, no witness extractor is assumed -- the adversary itself declares the derivation.
 
@@ -25,13 +25,13 @@ They leave the direct implication from vCCA open in the general regime.
 
 ## Formal Definition
 
-SA is defined for an FHE scheme $\mathcal{E} = (\mathsf{KeyGen}, \mathsf{Enc}, \mathsf{Dec}, \mathsf{Eval})$ whose decryption function is extended to take a ciphertext together with the function and input ciphertexts used to produce it, i.e. $\mathcal{E}.\mathsf{Dec}(c, f, (c_1, \ldots, c_\ell))$. The game is a multiple-challenge game structured like the IND-CPAD game, and it maintains an initially empty state $S$ of $(m_0, m_1, c)$ triples together with a hidden bit $b \xleftarrow{\textdollar} \{0,1\}$:
+Walter defines SA for an exact symmetric FHE scheme $\mathcal{E} = (\mathsf{KeyGen}, \mathsf{Enc}, \mathsf{Dec}, \mathsf{Eval})$ whose decryption function is extended to take a ciphertext together with the function and input ciphertexts used to produce it, i.e. $\mathcal{E}.\mathsf{Dec}(c, f, (c_1, \ldots, c_\ell))$. The game is a multiple-challenge game structured like the IND-CPAD game, and it maintains an initially empty state $S$ of $(m_0, m_1, c)$ triples together with a hidden bit $b \xleftarrow{\textdollar} \{0,1\}$:
 
-1. **Key generation.** Run $(ek, sk) \leftarrow \mathcal{E}.\mathsf{KeyGen}(1^\lambda)$ and give $ek$ to $\mathcal{A}$. The game works identically in the private-key setting, where $ek$ is not revealed to $\mathcal{A}$.
+1. **Key generation.** Run $(ek, sk) \leftarrow \mathcal{E}.\mathsf{KeyGen}(1^\lambda)$ and give the evaluation key $ek$ to $\mathcal{A}$.
 
-2. **Encryption request.** On query $(\texttt{plaintext}, m)$: compute $c = \mathcal{E}.\mathsf{Enc}_{ek}(m)$, return $c$ to $\mathcal{A}$, and set $S := [S; (m, m, c)]$.
+2. **Encryption request.** On query $(\texttt{plaintext}, m)$: compute $c = \mathcal{E}.\mathsf{Enc}_{sk}(m)$, append $(m, m, c)$ to $S$, and return $c$ and its index.
 
-3. **Challenge request.** On query $(\texttt{test messages}, m_0, m_1)$ with $m_0 \neq m_1$: compute $c = \mathcal{E}.\mathsf{Enc}_{ek}(m_b)$, return $c$ to $\mathcal{A}$, and set $S := [S; (m_0, m_1, c)]$.
+3. **Challenge request.** On query $(\texttt{test messages}, m_0, m_1)$ with $m_0 \neq m_1$: compute $c = \mathcal{E}.\mathsf{Enc}_{sk}(m_b)$, append $(m_0, m_1, c)$ to $S$, and return $c$ and its index.
 
 4. **Decryption request.** On query $(\texttt{ciphertext}, c, f, (i_1, \ldots, i_\ell))$:
    - If any $i_j \notin [0, |S|-1]$, return $\bot$.
@@ -47,7 +47,7 @@ Two features are worth highlighting. First, the decryption oracle accepts an **a
 
 ## Attacks & Relevance
 
-Walter's main reason to define SA is to answer the question "does a SNARG for correct evaluation actually buy any input privacy on top of the IND-CPA FHE it wraps?". Under a CPA-secure FHE alone, a malicious server could tamper with the returned ciphertext and a decryption failure could leak information. The SNARG forces the server to commit to a function and input ciphertexts, which the client checks against what it sent; the SA game abstracts exactly this check into the $m'_0 = m'_1$ test. Walter's Lemma 6 formalises the positive result: an IND-CPA FHE paired with a sound SNARG for the "correct evaluation" relation is IND-SA secure.
+Walter's main reason to define SA is to answer the question "does a SNARG for correct evaluation actually buy any input privacy on top of the IND-CPA FHE it wraps?". Under a CPA-secure FHE alone, a malicious server could tamper with the returned ciphertext and a decryption failure could leak information. The SA game checks equality of the two ideal results, and the SNARG lets decryption verify the claimed computation. Walter's Lemma 6 gives IND-SA from correct symmetric IND-CPA FHE with deterministic evaluation and a sound SNARG for that relation.
 
 Walter also establishes the following relational picture (§4 of the paper):
 
@@ -62,7 +62,7 @@ The practical takeaway is that SA is the *right* security target for a client-au
 
 ## Achieving This Notion
 
-Walter's Lemma 6 is the headline positive result. Let $\mathcal{E}$ be an IND-CPA secure FHE scheme for function family $\mathcal{F}$ with ciphertext space $\mathcal{C}$, and let $\Pi$ be a sound SNARG for the relation
+Walter's Lemma 6 is the headline positive result. Let $\mathcal{E}$ be a statistically correct symmetric IND-CPA secure FHE scheme with deterministic evaluation for function family $\mathcal{F}$ with ciphertext space $\mathcal{C}$, and let $\Pi$ be a sound SNARG for the relation
 
 $$
 \mathcal{R} = \{ (p, c, f, c_1, \ldots, c_\ell) \mid c = \mathcal{E}.\mathsf{Eval}(p, f, c_1, \ldots, c_\ell) \}.

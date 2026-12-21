@@ -2,7 +2,7 @@
 name: "FHE + SNARG"
 from: ["CPA"]
 to: "SA"
-assumption: "Sound SNARG for correct evaluation"
+assumption: "Correct symmetric CPA-secure FHE with deterministic Eval + sound evaluation SNARG"
 category: "fhe"
 paper:
   title: "What Have SNARGs Ever Done for FHE?"
@@ -12,6 +12,6 @@ paper:
 tags: ["snarg", "client-authoritative"]
 ---
 
-Walter's baseline answer to "does a SNARG for correct evaluation actually buy any input privacy on top of the IND-CPA FHE it wraps?". Starting from an IND-CPA secure FHE scheme $\mathcal{E}$ for a function family $\mathcal{F}$, and a sound SNARG $\Pi$ for the relation $\mathcal{R} = \{(p, c, f, c_1, \ldots, c_\ell) \mid c = \mathcal{E}.\mathsf{Eval}(p, f, c_1, \ldots, c_\ell)\}$, define $\mathcal{E}'$ by having $\mathcal{E}'.\mathsf{Eval}$ output $(c, \pi)$ with $\pi \leftarrow \Pi.\mathsf{Prove}$, and by having $\mathcal{E}'.\mathsf{Dec}$ reject whenever $\Pi.\mathsf{Verify}$ rejects. Lemma 6 of the paper then shows that $\mathcal{E}'$ is IND-SA secure.
+Walter's baseline answer to "does a SNARG for correct evaluation actually buy any input privacy on top of the IND-CPA FHE it wraps?". Starting from a correct symmetric IND-CPA secure FHE scheme $\mathcal{E}$ with deterministic evaluation for a function family $\mathcal{F}$, and a sound SNARG $\Pi$ for the relation $\mathcal{R} = \{(p, c, f, c_1, \ldots, c_\ell) \mid c = \mathcal{E}.\mathsf{Eval}(p, f, c_1, \ldots, c_\ell)\}$, define $\mathcal{E}'$ by having $\mathcal{E}'.\mathsf{Eval}$ output $(c, \pi)$ with $\pi \leftarrow \Pi.\mathsf{Prove}$, and by having $\mathcal{E}'.\mathsf{Dec}$ reject whenever $\Pi.\mathsf{Verify}$ rejects on the supplied function and inputs. Lemma 6 of the paper then shows that $\mathcal{E}'$ is IND-SA secure.
 
 The headline advantage over the vCCA blueprints of Manulis and Nguyen is that only ordinary SNARG **soundness** is required: no simulation-extractability, no straightline extraction, no non-black-box properties. This matches the client-authoritative setting that SA is tailored to, where the client already knows the input ciphertexts and the function to evaluate and therefore does not need an extractor to recover them. Walter places vCCA above SA via a decryption adaptation and shows that SA is incomparable with CCA1 and CCA1.5.
